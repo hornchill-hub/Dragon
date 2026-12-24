@@ -208,6 +208,41 @@
       letter-spacing: 0.01em;
     }
 
+    .chord-sync-wrap {
+      margin-top: 7px;
+      display: flex;
+      justify-content: center;
+    }
+    .chord-sync-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 180, 117, 0.22);
+      background: rgba(212, 180, 117, 0.06);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .chord-sync-btn:hover {
+      border-color: var(--border-gold-strong);
+      color: var(--gold-bright);
+      background: rgba(212, 180, 117, 0.12);
+    }
+    .chord-sync-btn.ready {
+      color: #9be0be;
+      border-color: rgba(101, 196, 150, 0.28);
+      background: rgba(101, 196, 150, 0.07);
+    }
+    .chord-sync-btn.syncing svg {
+      animation: spin 0.9s linear infinite;
+      color: var(--gold-bright);
+    }
+
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -497,16 +532,16 @@
     .ic {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .gi {
       display: inline-grid;
       place-items: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
       font-style: normal;
       flex-shrink: 0;
     }
@@ -561,20 +596,20 @@
     }
 
     .gi-ok {
-      background: var(--ok-soft);
-      border: 1px solid rgba(101, 196, 150, 0.42);
+      background: transparent;
+      border: none;
       color: #9be0be;
     }
     .gi-pause {
-      background: var(--pause-soft);
-      border: 1px solid rgba(229, 184, 105, 0.42);
+      background: transparent;
+      border: none;
       color: #f4d28f;
     }
     .gi-find .ico-svg { width: 15px; height: 15px; }
     .gi-find {
-      background: var(--find-soft);
-      border: 1px solid rgba(122, 179, 224, 0.42);
-      color: #b4d8f4;
+      background: transparent;
+      border: none;
+      color: #9cc6ea;
     }
 
 
@@ -625,6 +660,37 @@
     dialog#d::backdrop {
       background: rgba(6, 6, 8, 0.78);
       backdrop-filter: blur(4px);
+    }
+
+    dialog#d[open].is-fs {
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    dialog#d[open].is-fs .dlg-bar {
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      flex-shrink: 0;
+    }
+    dialog#d[open].is-fs .dlg-body {
+      flex: 1;
+      max-height: none;
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    dialog#d[open].is-fs .dlg-body.is-image {
+      padding: 6px 6px max(12px, env(safe-area-inset-bottom));
+    }
+    .dbtn.active-fs {
+      border-color: var(--border-gold-strong);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
     }
 
     .dlg-bar {
@@ -777,6 +843,74 @@
       margin-top: 20px;
       line-height: 1.6;
     }
+
+    .ios-banner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      max-width: 520px;
+      margin: 0 auto;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(20, 20, 24, 0.96);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-gold-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      color: var(--text);
+    }
+    .ios-banner.show { display: flex; }
+    .ios-banner-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ios-banner-body {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .ios-banner-body strong {
+      display: block;
+      font-size: 13px;
+      color: var(--gold-bright);
+      margin-bottom: 1px;
+    }
+    .ios-share-ico {
+      display: inline-block;
+      vertical-align: -3px;
+      margin: 0 2px;
+      color: var(--gold-bright);
+    }
+    .ios-banner-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1d1d24;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ios-banner-close:hover {
+      color: var(--text);
+      border-color: var(--border-gold-strong);
+    }
   </style>
 </head>
 <body>
@@ -792,7 +926,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <span class="ver-pill">v0.5</span>
+        <span class="ver-pill">v0.6</span>
       </div>
 
       <div class="hero-titles">
@@ -830,6 +964,12 @@
 
       <div class="stats-row" id="statsRow"></div>
       <div class="stats-meta" id="statsMeta"></div>
+      <div class="chord-sync-wrap">
+        <button class="chord-sync-btn" id="chordSyncBtn" type="button" title="อัปเดตคอร์ดทั้งหมดจาก Google Drive ลงเครื่อง">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+          <span id="chordSyncTxt">เตรียมข้อมูลคอร์ดในเครื่อง...</span>
+        </button>
+      </div>
     </header>
 
     <div class="toolbar">
@@ -858,12 +998,22 @@
         <button class="dbtn" id="x" type="button" title="ย่อ">−</button>
         <span class="zoom-pct" id="zp">100%</span>
         <button class="dbtn" id="z" type="button" title="ขยาย">+</button>
-        <button class="dbtn" id="dr" type="button" title="รีเฟรชจาก Drive" aria-label="รีเฟรชจาก Drive"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+        <button class="dbtn" id="dfs" type="button" title="ดูคอร์ดเต็มจอ" aria-label="ดูคอร์ดเต็มจอ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg></button>
         <button class="dbtn close" id="dc" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>ปิด</span></button>
       </div>
     </div>
     <div class="dlg-body" id="db"></div>
   </dialog>
+
+  <aside class="ios-banner" id="iosBanner" role="region" aria-label="วิธีติดตั้งแอปบน iOS">
+    <div class="ios-banner-ico" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line></svg>
+    </div>
+    <div class="ios-banner-body" id="iosBannerText"></div>
+    <button class="ios-banner-close" id="iosBannerClose" type="button" aria-label="ปิดคำแนะนำ">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </aside>
 
   <script>
     const SECTIONS = [
@@ -963,7 +1113,7 @@
       {
         title: "— Encore —",
         items: [
-          { n: "ENC", name: "เธอจะอยู่กับฉันตลอดไป", st: ["pause"] }
+          { n: "38", name: "เธอจะอยู่กับฉันตลอดไป", st: ["pause"] }
         ]
       }
     ];
@@ -1120,19 +1270,122 @@
     const GDRIVE_API_KEY = 'AIzaSyDqijAziV2uNhIgI17A7R6cibJiIBu3ABc';
     const GDRIVE_PROXY_URL = 'https://hc-live-drive.hornchill.workers.dev';
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
-    const CHORD_INDEX_KEY = 'dragon_chords_index_v1';
+    const CHORD_INDEX_KEY = 'dragon_chords_index_v2';
+    const CHORD_DB_NAME = 'dragon_chords_db';
+    const CHORD_STORE_NAME = 'chords';
 
     let chordFiles = [];
     let chordFilesLoaded = false;
-    let chordBlobCache = new Map();
+    let activeChordObjUrl = null;
     let currentSongItem = null;
     let chordSyncEpoch = 0;
     let chordZoom = 1;
+    let chordDbPromise = null;
+    let chordSyncRunning = false;
 
     const dlg = document.getElementById("d");
     const dt = document.getElementById("dt");
     const db = document.getElementById("db");
     const zp = document.getElementById("zp");
+    const chordSyncBtn = document.getElementById("chordSyncBtn");
+    const chordSyncTxt = document.getElementById("chordSyncTxt");
+
+    function openChordDB() {
+      if (chordDbPromise) return chordDbPromise;
+      chordDbPromise = new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(CHORD_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const idb = req.result;
+            if (!idb.objectStoreNames.contains(CHORD_STORE_NAME)) {
+              idb.createObjectStore(CHORD_STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+      return chordDbPromise;
+    }
+
+    async function idbGetChord(id) {
+      const idb = await openChordDB();
+      if (!idb) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = idb.transaction(CHORD_STORE_NAME, 'readonly');
+          const req = tx.objectStore(CHORD_STORE_NAME).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    async function idbPutChord(record) {
+      const idb = await openChordDB();
+      if (!idb) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = idb.transaction(CHORD_STORE_NAME, 'readwrite');
+          tx.objectStore(CHORD_STORE_NAME).put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch { resolve(false); }
+      });
+    }
+
+    async function idbDeleteChord(id) {
+      const idb = await openChordDB();
+      if (!idb) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = idb.transaction(CHORD_STORE_NAME, 'readwrite');
+          tx.objectStore(CHORD_STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch { resolve(); }
+      });
+    }
+
+    async function idbGetAllMeta() {
+      const idb = await openChordDB();
+      if (!idb) return new Map();
+      return new Promise((resolve) => {
+        const meta = new Map();
+        try {
+          const tx = idb.transaction(CHORD_STORE_NAME, 'readonly');
+          const req = tx.objectStore(CHORD_STORE_NAME).openCursor();
+          req.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              const v = cursor.value || {};
+              meta.set(cursor.key, { modifiedTime: v.modifiedTime || '', cachedAt: v.cachedAt || 0 });
+              cursor.continue();
+            } else {
+              resolve(meta);
+            }
+          };
+          req.onerror = () => resolve(meta);
+        } catch { resolve(meta); }
+      });
+    }
+
+    function revokeActiveChordUrl() {
+      if (activeChordObjUrl) {
+        try { URL.revokeObjectURL(activeChordObjUrl); } catch {}
+        activeChordObjUrl = null;
+      }
+    }
+
+    function setSyncStatus(text, mode = '') {
+      if (!chordSyncBtn || !chordSyncTxt) return;
+      chordSyncTxt.textContent = text;
+      chordSyncBtn.classList.remove('syncing', 'ready');
+      if (mode) chordSyncBtn.classList.add(mode);
+    }
 
     function normalizeChordText(str) {
       return String(str || '')
@@ -1148,7 +1401,7 @@
 
     function loadCachedChordIndex() {
       try {
-        const arr = JSON.parse(localStorage.getItem(CHORD_INDEX_KEY) || '[]');
+        const arr = JSON.parse(localStorage.getItem(CHORD_INDEX_KEY) || localStorage.getItem('dragon_chords_index_v1') || '[]');
         if (Array.isArray(arr) && arr.length) {
           chordFiles = arr;
           chordFilesLoaded = true;
@@ -1162,7 +1415,7 @@
       let raw = [];
       let pageToken = '';
       do {
-        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,mimeType)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,mimeType,modifiedTime)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
         const res = await fetch(url, { referrerPolicy: 'strict-origin-when-cross-origin' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -1172,10 +1425,100 @@
 
       chordFiles = raw
         .filter(f => f && f.id && f.name && !/\(ซ้ำ\)/.test(String(f.name)))
-        .map(f => ({ id: f.id, name: f.name, mimeType: f.mimeType || 'image/png', norm: normalizeChordText(f.name) }));
+        .map(f => ({
+          id: f.id,
+          name: f.name,
+          mimeType: f.mimeType || 'image/png',
+          modifiedTime: f.modifiedTime || '',
+          norm: normalizeChordText(f.name)
+        }));
       chordFilesLoaded = true;
       try { localStorage.setItem(CHORD_INDEX_KEY, JSON.stringify(chordFiles)); } catch {}
       return chordFiles;
+    }
+
+    async function fetchChordBlobAndStore(fileObj) {
+      const dlUrl = `${GDRIVE_PROXY_URL}/?id=${encodeURIComponent(fileObj.id)}`;
+      const res = await fetch(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const ct = String(res.headers.get('content-type') || '').toLowerCase();
+      if (ct.includes('text/html') || ct.includes('application/json')) throw new Error('Proxy ตอบกลับไม่ใช่รูปภาพ');
+      const blob = await res.blob();
+      await idbPutChord({
+        id: fileObj.id,
+        blob,
+        name: fileObj.name,
+        modifiedTime: fileObj.modifiedTime || '',
+        cachedAt: Date.now()
+      });
+      return blob;
+    }
+
+    async function precacheAllChords(forceCheck = false) {
+      if (chordSyncRunning) return;
+      chordSyncRunning = true;
+      try {
+        const existing = await idbGetAllMeta();
+        if (navigator.onLine === false) {
+          setSyncStatus(
+            existing.size > 0 ? `โหมดออฟไลน์ • คอร์ดในเครื่อง ${existing.size} ไฟล์` : 'โหมดออฟไลน์ • ยังไม่มีคอร์ดในเครื่อง',
+            existing.size > 0 ? 'ready' : ''
+          );
+          return;
+        }
+
+        setSyncStatus('กำลังเช็กรายการคอร์ดจาก Drive...', 'syncing');
+        const files = await fetchChordFilesFromDrive(true);
+        const validIds = new Set(files.map(f => f.id));
+
+        for (const oldId of existing.keys()) {
+          if (!validIds.has(oldId)) await idbDeleteChord(oldId);
+        }
+
+        const queue = files.filter(f => {
+          if (forceCheck) {
+            const rec = existing.get(f.id);
+            return !rec || (f.modifiedTime && rec.modifiedTime !== f.modifiedTime);
+          }
+          const rec = existing.get(f.id);
+          return !rec || (f.modifiedTime && rec.modifiedTime && rec.modifiedTime !== f.modifiedTime);
+        });
+
+        const total = files.length;
+        let done = total - queue.length;
+
+        if (queue.length === 0) {
+          setSyncStatus(`คอร์ดในเครื่อง ${total}/${total} • พร้อมเปิดทันที`, 'ready');
+          return;
+        }
+
+        setSyncStatus(`กำลังเก็บคอร์ดลงเครื่อง ${done}/${total}...`, 'syncing');
+        const CONCURRENCY = 4;
+        let cursor = 0;
+
+        async function worker() {
+          while (cursor < queue.length) {
+            const idx = cursor++;
+            const f = queue[idx];
+            try {
+              await fetchChordBlobAndStore(f);
+              done++;
+            } catch {}
+            setSyncStatus(`กำลังเก็บคอร์ดลงเครื่อง ${done}/${total}...`, 'syncing');
+          }
+        }
+
+        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker));
+        setSyncStatus(`คอร์ดในเครื่อง ${done}/${total} • พร้อมเปิดทันที`, done === total ? 'ready' : '');
+      } catch {
+        const existing = await idbGetAllMeta();
+        setSyncStatus(
+          existing.size > 0 ? `คอร์ดในเครื่อง ${existing.size} ไฟล์ • แตะเพื่อซิงก์` : 'แตะเพื่อโหลดคอร์ดเก็บลงเครื่อง',
+          existing.size > 0 ? 'ready' : ''
+        );
+      } finally {
+        chordSyncRunning = false;
+      }
     }
 
     function findBestChordForSong(songName) {
@@ -1207,6 +1550,16 @@
       }
     }
 
+    function showChordBlob(blob, songName) {
+      revokeActiveChordUrl();
+      activeChordObjUrl = URL.createObjectURL(blob);
+      db.classList.add('is-image');
+      db.innerHTML = `<div class="chord-stage"><img class="chord-img" src="${activeChordObjUrl}" alt="${songName}" /></div>`;
+      const img = db.querySelector('.chord-img');
+      img.onload = () => applyZoom();
+      applyZoom();
+    }
+
     async function openChord(it, forceRefresh = false) {
       const myEpoch = ++chordSyncEpoch;
       currentSongItem = it;
@@ -1220,36 +1573,43 @@
         return;
       }
 
-      renderDlgMessage('กำลังโหลดคอร์ด...', `ค้นหาไฟล์ “${it.name}” จาก Google Drive`, true, false);
       try {
-        await fetchChordFilesFromDrive(forceRefresh);
-        if (myEpoch !== chordSyncEpoch) return;
-        const match = findBestChordForSong(it.name);
+        let match = !forceRefresh && chordFilesLoaded ? findBestChordForSong(it.name) : null;
+
+        // Fast path: check IndexedDB first (zero spinner, instant open)
+        if (match && !forceRefresh) {
+          const cached = await idbGetChord(match.id);
+          if (myEpoch !== chordSyncEpoch) return;
+          if (cached && cached.blob) {
+            showChordBlob(cached.blob, it.name);
+            return;
+          }
+        }
+
+        renderDlgMessage('กำลังโหลดคอร์ด...', `ค้นหาไฟล์ “${it.name}” จาก Google Drive`, true, false);
+        if (!match || forceRefresh) {
+          await fetchChordFilesFromDrive(forceRefresh || !match);
+          if (myEpoch !== chordSyncEpoch) return;
+          match = findBestChordForSong(it.name);
+        }
+
         if (!match) {
           renderDlgMessage('ยังไม่พบไฟล์คอร์ดบน Drive', `ไม่พบไฟล์รูปภาพที่ตรงกับ “${it.name}” ในโฟลเดอร์ คอร์ด dragon & the sun`, false, true);
           return;
         }
-        let objUrl = !forceRefresh ? chordBlobCache.get(match.id) : null;
-        if (!objUrl) {
-          const dlUrl = `${GDRIVE_PROXY_URL}/?id=${encodeURIComponent(match.id)}`;
-          const res = await fetch(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' });
+
+        if (!forceRefresh) {
+          const cached = await idbGetChord(match.id);
           if (myEpoch !== chordSyncEpoch) return;
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const ct = String(res.headers.get('content-type') || '').toLowerCase();
-          if (ct.includes('text/html') || ct.includes('application/json')) throw new Error('Proxy ตอบกลับไม่ใช่รูปภาพ');
-          const blob = await res.blob();
-          if (myEpoch !== chordSyncEpoch) return;
-          const prevUrl = chordBlobCache.get(match.id);
-          if (prevUrl) { try { URL.revokeObjectURL(prevUrl); } catch {} }
-          objUrl = URL.createObjectURL(blob);
-          chordBlobCache.set(match.id, objUrl);
+          if (cached && cached.blob) {
+            showChordBlob(cached.blob, it.name);
+            return;
+          }
         }
+
+        const blob = await fetchChordBlobAndStore(match);
         if (myEpoch !== chordSyncEpoch) return;
-        db.classList.add('is-image');
-        db.innerHTML = `<div class="chord-stage"><img class="chord-img" src="${objUrl}" alt="${it.name}" /></div>`;
-        const img = db.querySelector('.chord-img');
-        img.onload = () => { if (myEpoch === chordSyncEpoch) applyZoom(); };
-        applyZoom();
+        showChordBlob(blob, it.name);
       } catch (err) {
         if (myEpoch !== chordSyncEpoch) return;
         renderDlgMessage('โหลดคอร์ดไม่สำเร็จ', `เชื่อมต่อ Google Drive ไม่ได้ (${err && err.message ? err.message : 'Network error'})`, false, true);
@@ -1258,12 +1618,34 @@
 
     document.getElementById("z").onclick = () => { chordZoom = Math.min(2.6, +(chordZoom + 0.2).toFixed(2)); applyZoom(); };
     document.getElementById("x").onclick = () => { chordZoom = Math.max(0.6, +(chordZoom - 0.2).toFixed(2)); applyZoom(); };
-    document.getElementById("dr").onclick = () => { if (currentSongItem) openChord(currentSongItem, true); };
+    const dfsBtn = document.getElementById("dfs");
+    const FS_ENTER_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+    const FS_EXIT_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+    function setChordFullscreen(on) {
+      dlg.classList.toggle("is-fs", on);
+      dfsBtn.classList.toggle("active-fs", on);
+      dfsBtn.innerHTML = on ? FS_EXIT_SVG : FS_ENTER_SVG;
+      const lbl = on ? "ออกจากโหมดเต็มจอ" : "ดูคอร์ดเต็มจอ";
+      dfsBtn.title = lbl;
+      dfsBtn.setAttribute("aria-label", lbl);
+      requestAnimationFrame(() => { if (dlg.open) applyZoom(); });
+    }
+    dfsBtn.onclick = () => setChordFullscreen(!dlg.classList.contains("is-fs"));
+    dlg.addEventListener("close", () => { setChordFullscreen(false); revokeActiveChordUrl(); });
     document.getElementById("dc").onclick = () => dlg.close();
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
     window.addEventListener("resize", () => { if (dlg.open) applyZoom(); });
 
     loadCachedChordIndex();
+    if (chordSyncBtn) {
+      chordSyncBtn.addEventListener("click", () => precacheAllChords(true));
+    }
+    idbGetAllMeta().then((meta) => {
+      if (meta.size > 0 && !chordSyncRunning) {
+        setSyncStatus(`คอร์ดในเครื่อง ${meta.size} ไฟล์ • กำลังตรวจสอบ...`, 'ready');
+      }
+      setTimeout(() => precacheAllChords(false), 1200);
+    });
 
     
     
@@ -1278,6 +1660,34 @@
     });
 
     render();
+
+    (function setupIosInstallBanner() {
+      const banner = document.getElementById('iosBanner');
+      const textEl = document.getElementById('iosBannerText');
+      const closeBtn = document.getElementById('iosBannerClose');
+      if (!banner || !textEl || !closeBtn) return;
+
+      const DISMISS_KEY = 'dragon_ios_install_dismissed_v1';
+      try { if (localStorage.getItem(DISMISS_KEY) === '1') return; } catch {}
+
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      if (!isIOS || isStandalone) return;
+
+      const isNonSafari = /CriOS|FxiOS|EdgiOS|OPiOS|Line\/|FBAN|FBAV|Instagram/i.test(ua);
+      const shareSvg = '<svg class="ios-share-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><polyline points="8 7 12 3 16 7"></polyline><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>';
+      textEl.innerHTML = isNonSafari
+        ? '<strong>ติดตั้งแอป dragon เต็มจอ</strong>เปิดลิงก์นี้ใน <b>Safari</b> แล้วแตะปุ่มแชร์ → “เพิ่มไปยังหน้าจอโฮม”'
+        : `<strong>ติดตั้งแอป dragon เต็มจอ</strong>แตะปุ่ม ${shareSvg} ด้านล่าง แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”`;
+
+      banner.classList.add('show');
+      closeBtn.addEventListener('click', () => {
+        banner.classList.remove('show');
+        try { localStorage.setItem(DISMISS_KEY, '1'); } catch {}
+      });
+    })();
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('[dragon] SW register failed:', err));
