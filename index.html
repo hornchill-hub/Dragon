@@ -12,9 +12,6 @@
     :root {
       --bg-app: #0b0b0d;
       --bg-panel: #141418;
-      --bg-header: #18181d;
-      --bg-card: #121216;
-      --bg-card-hover: #1d1a14;
       --border: #26262e;
       --border-gold: rgba(212, 180, 117, 0.28);
       --border-gold-strong: rgba(212, 180, 117, 0.56);
@@ -144,14 +141,6 @@
       background-clip: text;
     }
 
-    .hero-sub {
-      margin: 5px 0 0;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--muted);
-      letter-spacing: 0.01em;
-    }
-
     /* Quick Links Bar */
     .quick-links {
       display: grid;
@@ -267,9 +256,6 @@
       border-radius: 50%;
       flex-shrink: 0;
     }
-    .dot.ok { background: var(--ok); }
-    .dot.pause { background: var(--pause); }
-    .dot.find { background: var(--find); }
     .dot.none { background: #58554d; }
 
     /* Search & Filter Toolbar */
@@ -282,60 +268,6 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
-
-    .search-box {
-      position: relative;
-      margin-bottom: 8px;
-    }
-
-    .search-box svg {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 15px;
-      height: 15px;
-      color: var(--muted);
-      pointer-events: none;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 40px;
-      padding: 0 36px 0 36px;
-      border-radius: 11px;
-      border: 1px solid #282832;
-      background: #121216;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13.5px;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .search-input::placeholder { color: #75726a; }
-    .search-input:focus {
-      border-color: var(--border-gold-strong);
-      box-shadow: 0 0 0 2px rgba(212, 180, 117, 0.14);
-    }
-
-    .clear-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 24px;
-      height: 24px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      display: none;
-      place-items: center;
-      font-size: 13px;
-    }
-    .clear-btn.show { display: grid; }
 
     .filters {
       display: flex;
@@ -414,15 +346,6 @@
       gap: 8px;
     }
 
-    .sec-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
     summary::after {
       content: "";
       width: 7px;
@@ -446,7 +369,6 @@
       flex-direction: column;
       gap: 5px;
     }
-
 
     .sec-solo {
       margin-bottom: 10px;
@@ -574,7 +496,6 @@
       letter-spacing: 0.01em;
       white-space: nowrap;
     }
-
 
     .ico-sm.ok-ico {
       display: inline-grid;
@@ -817,11 +738,6 @@
       margin-top: 20px;
       line-height: 1.6;
     }
-
-    @media (max-width: 480px) {
-      .quick-links { grid-template-columns: 1fr 1fr; }
-      .quick-links .qbtn.primary { grid-column: 1 / -1; }
-    }
   </style>
 </head>
 <body>
@@ -837,7 +753,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <span class="ver-pill">v0.1</span>
+        <span class="ver-pill">v0.2</span>
       </div>
 
       <div class="hero-titles">
@@ -887,7 +803,7 @@
     </div>
 
     <main id="setlist"></main>
-    <div id="emptyMsg" class="empty-msg">ไม่พบเพลงที่ตรงกับคำค้นหาหรือตัวกรองนี้</div>
+    <div id="emptyMsg" class="empty-msg">ไม่พบเพลงที่ตรงกับตัวกรองนี้</div>
 
     <footer>
       โปรเจกต์ <strong>dragon</strong> (แยกจาก HC Live Beta 17) • ธีม Obsidian &amp; Champagne Gold<br />
@@ -906,12 +822,7 @@
         <button class="dbtn close" id="dc" type="button">✕ ปิด</button>
       </div>
     </div>
-    <div class="dlg-body" id="db">
-      <div class="chord-placeholder">
-        <strong id="dpTitle">กำลังเตรียมคอร์ด...</strong>
-        <span id="dpText"></span>
-      </div>
-    </div>
+    <div class="dlg-body" id="db"></div>
   </dialog>
 
   <script>
@@ -939,7 +850,7 @@
           { n: "7", name: "ถอนตัว", st: ["ok"] },
           { n: "8.1", name: "เพลงผีเสื้อ", st: ["ok"] },
           { n: "8.2", name: "ไออุ่นรัก", st: ["ok"] },
-          { n: "8.3", name: "มือที่ไรไออุ่น", st: ["ok"] },
+          { n: "8.3", name: "มือที่ไร้ไออุ่น", st: ["ok"] },
           { n: "9.1", name: "รอ", st: ["ok"] },
           { n: "9.2", name: "เขาชื่ออะไร", st: ["ok"] },
           { n: "9.3", name: "รักเองช้ำเอง", st: ["pause"] },
@@ -1049,19 +960,17 @@
     `;
 
     function render() {
-      const q = "";
       setlistEl.innerHTML = "";
       let visibleTotal = 0;
 
       for (const sec of SECTIONS) {
         const filtered = sec.items.filter(it => {
-          const matchQ = !q || it.name.toLowerCase().includes(q) || it.n.toLowerCase().includes(q);
           let matchF = true;
           if (activeFilter === "ok") matchF = it.st.includes("ok");
           else if (activeFilter === "pause") matchF = it.st.includes("pause");
           else if (activeFilter === "find") matchF = it.st.includes("find");
           else if (activeFilter === "none") matchF = !it.interlude && it.st.length === 0;
-          return matchQ && matchF;
+          return matchF;
         });
         if (filtered.length === 0) continue;
         visibleTotal += filtered.length;
@@ -1155,6 +1064,7 @@
     let chordFilesLoaded = false;
     let chordBlobCache = new Map();
     let currentSongItem = null;
+    let chordSyncEpoch = 0;
     let chordZoom = 1;
 
     const dlg = document.getElementById("d");
@@ -1236,6 +1146,7 @@
     }
 
     async function openChord(it, forceRefresh = false) {
+      const myEpoch = ++chordSyncEpoch;
       currentSongItem = it;
       dt.textContent = it.interlude ? it.name : `${it.n}. ${it.name}`;
       if (!dlg.open && typeof dlg.showModal === "function") dlg.showModal();
@@ -1250,6 +1161,7 @@
       renderDlgMessage('กำลังโหลดคอร์ด...', `ค้นหาไฟล์ “${it.name}” จาก Google Drive`, true, false);
       try {
         await fetchChordFilesFromDrive(forceRefresh);
+        if (myEpoch !== chordSyncEpoch) return;
         const match = findBestChordForSong(it.name);
         if (!match) {
           renderDlgMessage('ยังไม่พบไฟล์คอร์ดบน Drive', `ไม่พบไฟล์รูปภาพที่ตรงกับ “${it.name}” ในโฟลเดอร์ คอร์ด dragon & the sun`, false, true);
@@ -1259,19 +1171,25 @@
         if (!objUrl) {
           const dlUrl = `${GDRIVE_PROXY_URL}/?id=${encodeURIComponent(match.id)}`;
           const res = await fetch(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' });
+          if (myEpoch !== chordSyncEpoch) return;
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const ct = String(res.headers.get('content-type') || '').toLowerCase();
           if (ct.includes('text/html') || ct.includes('application/json')) throw new Error('Proxy ตอบกลับไม่ใช่รูปภาพ');
           const blob = await res.blob();
+          if (myEpoch !== chordSyncEpoch) return;
+          const prevUrl = chordBlobCache.get(match.id);
+          if (prevUrl) { try { URL.revokeObjectURL(prevUrl); } catch {} }
           objUrl = URL.createObjectURL(blob);
           chordBlobCache.set(match.id, objUrl);
         }
+        if (myEpoch !== chordSyncEpoch) return;
         db.classList.add('is-image');
         db.innerHTML = `<div class="chord-stage"><img class="chord-img" src="${objUrl}" alt="${it.name}" /></div>`;
         const img = db.querySelector('.chord-img');
-        img.onload = () => applyZoom();
+        img.onload = () => { if (myEpoch === chordSyncEpoch) applyZoom(); };
         applyZoom();
       } catch (err) {
+        if (myEpoch !== chordSyncEpoch) return;
         renderDlgMessage('โหลดคอร์ดไม่สำเร็จ', `เชื่อมต่อ Google Drive ไม่ได้ (${err && err.message ? err.message : 'Network error'})`, false, true);
       }
     }
