@@ -3,8 +3,8 @@ dragon - Version 0.4 (PWA Ready)
 วันที่แพ็ก: 2026-12-25
 โปรเจกต์แยกสำหรับเซตลิสต์คอนเสิร์ต Dragon and The Sun 2027 (ธีม Obsidian & Champagne Gold)
 
-สิ่งใหม่ใน v0.4:
-- เพิ่มระบบ PWA เต็มรูปแบบ (manifest.json, ไอคอนแอป 192x192 & 512x512 PNG + SVG สีทองแชมเปญบนพื้นดำ และ Service Worker sw.js แคช dragon-pwa-v0.4)
+สิ่งใหม่ใน v0.5:
+- เพิ่มระบบ PWA เต็มรูปแบบ (manifest.json, ไอคอนแอป 192x192 & 512x512 PNG + SVG สีทองแชมเปญบนพื้นดำ และ Service Worker sw.js แคช dragon-pwa-v0.5)
 - รองรับการกด "ติดตั้งแอป" ลงหน้าจอหลัก Android (Chrome) และ iOS แบบเต็มจอ
 
 วิธีอัปโหลดขึ้น GitHub Pages:

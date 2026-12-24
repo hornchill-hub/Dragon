@@ -9,8 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="dragon" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
   <title>dragon — Dragon and The Sun 2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -198,6 +200,14 @@
     .qbtn svg { width: 17px; height: 17px; flex-shrink: 0; }
 
     /* Sleek 4-Column Stats Metric Strip */
+    .stats-meta {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -656,6 +666,10 @@
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
     .dbtn:hover { border-color: var(--border-gold-strong); background: #26221b; }
     .dbtn.close {
@@ -742,6 +756,10 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     .retry-btn:hover { background: rgba(212, 180, 117, 0.24); }
 
@@ -774,7 +792,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <span class="ver-pill">v0.4</span>
+        <span class="ver-pill">v0.5</span>
       </div>
 
       <div class="hero-titles">
@@ -811,6 +829,7 @@
       </div>
 
       <div class="stats-row" id="statsRow"></div>
+      <div class="stats-meta" id="statsMeta"></div>
     </header>
 
     <div class="toolbar">
@@ -827,7 +846,7 @@
     <div id="emptyMsg" class="empty-msg">ไม่พบเพลงที่ตรงกับตัวกรองนี้</div>
 
     <footer>
-      โปรเจกต์ <strong>dragon</strong> (แยกจาก HC Live Beta 17) • ธีม Obsidian &amp; Champagne Gold<br />
+      โปรเจกต์ <strong>dragon</strong> (แยกจาก HC Live) • ธีม Obsidian &amp; Champagne Gold<br />
       ดึงรูปคอร์ดอัตโนมัติจาก Google Drive (<code>คอร์ด dragon &amp; the sun</code>)
     </footer>
   </div>
@@ -839,8 +858,8 @@
         <button class="dbtn" id="x" type="button" title="ย่อ">−</button>
         <span class="zoom-pct" id="zp">100%</span>
         <button class="dbtn" id="z" type="button" title="ขยาย">+</button>
-        <button class="dbtn" id="dr" type="button" title="รีเฟรชจาก Drive">↻</button>
-        <button class="dbtn close" id="dc" type="button">✕ ปิด</button>
+        <button class="dbtn" id="dr" type="button" title="รีเฟรชจาก Drive" aria-label="รีเฟรชจาก Drive"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+        <button class="dbtn close" id="dc" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>ปิด</span></button>
       </div>
     </div>
     <div class="dlg-body" id="db"></div>
@@ -972,6 +991,13 @@
     const cntPause = songsOnly.filter(i => i.st.includes("pause")).length;
     const cntFind = songsOnly.filter(i => i.st.includes("find")).length;
     const cntNone = songsOnly.filter(i => i.st.length === 0).length;
+    const cntMulti = songsOnly.filter(i => i.st.length > 1).length;
+    const statsMeta = document.getElementById("statsMeta");
+    if (statsMeta) {
+      statsMeta.textContent = cntMulti > 0
+        ? `ทั้งหมด ${songsOnly.length} เพลง (ไม่รวม Interlude) • ${cntMulti} เพลงมี 2 สถานะ`
+        : `ทั้งหมด ${songsOnly.length} เพลง (ไม่รวม Interlude)`;
+    }
 
     statsRow.innerHTML = `
       <div class="stat-chip"><span class="stat-num" style="color:#86e0b3">${cntOk}</span><span class="stat-lbl"><span class="ico-sm ok-ico">✓</span>data</span></div>
@@ -1036,7 +1062,8 @@
             nb.className = "note-btn";
             nb.type = "button";
             nb.title = "ดูโน้ต";
-            nb.textContent = "✎";
+            nb.setAttribute("aria-label", "ดูโน้ต");
+            nb.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
             const small = document.createElement("small");
             small.className = "song-note";
             small.textContent = it.note;
@@ -1174,7 +1201,7 @@
 
     function renderDlgMessage(title, text, showSpinner = false, showRetry = false) {
       db.classList.remove('is-image');
-      db.innerHTML = `<div class="chord-placeholder">${showSpinner ? '<div class="spinner"></div>' : ''}<strong>${title}</strong><span>${text}</span>${showRetry ? '<div><button class="retry-btn" id="btnRetryChord" type="button">↻ ลองดึงจาก Drive ใหม่</button></div>' : ''}</div>`;
+      db.innerHTML = `<div class="chord-placeholder">${showSpinner ? '<div class="spinner"></div>' : ''}<strong>${title}</strong><span>${text}</span>${showRetry ? '<div><button class="retry-btn" id="btnRetryChord" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg><span>ลองดึงจาก Drive ใหม่</span></button></div>' : ''}</div>`;
       if (showRetry) {
         document.getElementById('btnRetryChord').onclick = () => { if (currentSongItem) openChord(currentSongItem, true); };
       }
@@ -1253,7 +1280,7 @@
     render();
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('[dragon] SW register failed:', err));
       });
     }
   </script>
