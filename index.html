@@ -1028,7 +1028,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.7</span></div>
+        <div class="ver-wrap"><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1126,7 +1126,7 @@
   </div>
 
   <script>
-    const SECTIONS = [
+    const DEFAULT_SECTIONS = [
       {
         title: "",
         items: [
@@ -1228,6 +1228,106 @@
       }
     ];
 
+    const SETLIST_SHEET_ID = '1cAA9zdt7-Wl3f_6OqjQCoHhVxkPGWW59WW8Ibe9vewE';
+    const SETLIST_SHEET_TAB = 'Setlist';
+    const SETLIST_CACHE_KEY = 'dragon_setlist_cache_v8';
+
+    let SECTIONS = (() => {
+      try {
+        const raw = localStorage.getItem(SETLIST_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {}
+      return DEFAULT_SECTIONS;
+    })();
+
+    function parseSheetStatusTokens(rawStatus) {
+      const s = String(rawStatus || '').trim();
+      if (!s) return [];
+      const tokens = s.split(/[,/|]+/).map(t => t.trim().toLowerCase()).filter(Boolean);
+      const out = [];
+      for (const tok of tokens) {
+        if ((tok === 'ok' || tok === 'data' || tok.includes('ครบ')) && !tok.includes('รอหา')) {
+          if (!out.includes('ok')) out.push('ok');
+        } else if (tok.includes('pause') || tok.includes('click') || tok.includes('คลิก') || tok.includes('ร้อง')) {
+          if (!out.includes('pause')) out.push('pause');
+        } else if (tok.includes('find') || tok.includes('รอหา')) {
+          if (!out.includes('find')) out.push('find');
+        }
+      }
+      return out;
+    }
+
+    function buildSectionsFromGviz(gvizObj) {
+      const rows = (gvizObj && gvizObj.table && Array.isArray(gvizObj.table.rows)) ? gvizObj.table.rows : [];
+      if (!rows.length) return null;
+      const secs = [];
+      let currentSec = null;
+      let songCount = 0;
+
+      const cellText = (row, idx) => {
+        const c = row && row.c && row.c[idx];
+        if (!c || c.v === null || c.v === undefined) return '';
+        if (c.f !== undefined && c.f !== null && String(c.f).trim() !== '') return String(c.f).trim();
+        return String(c.v).trim();
+      };
+
+      for (const row of rows) {
+        const secTitle = cellText(row, 0);
+        const no = cellText(row, 1);
+        const name = cellText(row, 2);
+        const statusRaw = cellText(row, 3);
+        const note = cellText(row, 4);
+        if (!name || (no.toLowerCase() === 'no' && name.toLowerCase() === 'song')) continue;
+
+        if (!currentSec || currentSec.title !== secTitle) {
+          currentSec = { title: secTitle, items: [] };
+          secs.push(currentSec);
+        }
+        const isInterlude = (no.toUpperCase() === 'INT' || name.toLowerCase() === 'interlude');
+        const item = {
+          n: no || String(songCount + 1),
+          name,
+          st: isInterlude ? [] : parseSheetStatusTokens(statusRaw)
+        };
+        if (isInterlude) item.interlude = true;
+        if (note) item.note = note;
+        currentSec.items.push(item);
+        songCount++;
+      }
+      return songCount > 0 ? secs : null;
+    }
+
+    async function syncSetlistFromGoogleSheet() {
+      if (!SETLIST_SHEET_ID) return;
+      try {
+        const url = `https://docs.google.com/spreadsheets/d/${SETLIST_SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SETLIST_SHEET_TAB)}&tqx=out:json&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const txt = await res.text();
+        const m = txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\)\s*;?\s*$/);
+        if (!m) return;
+        const data = JSON.parse(m[1]);
+        const freshSections = buildSectionsFromGviz(data);
+        if (!freshSections) return;
+        const prevJson = JSON.stringify(SECTIONS);
+        const nextJson = JSON.stringify(freshSections);
+        if (prevJson !== nextJson) {
+          SECTIONS = freshSections;
+          try { localStorage.setItem(SETLIST_CACHE_KEY, nextJson); } catch {}
+          if (typeof updateStats === 'function') updateStats();
+          if (typeof render === 'function') render();
+        } else {
+          try { localStorage.setItem(SETLIST_CACHE_KEY, nextJson); } catch {}
+        }
+      } catch (err) {
+        console.warn('Setlist sheet sync skipped:', err);
+      }
+    }
+
+
     const LABEL = {
       ok: "data",
       pause: "ร้อง+CLICK",
@@ -1246,18 +1346,22 @@
     let activeFilter = "all";
 
     // Count stats (excluding Interlude)
-    const songsOnly = SECTIONS.flatMap(s => s.items).filter(i => !i.interlude);
-    const cntOk = songsOnly.filter(i => i.st.includes("ok")).length;
-    const cntPause = songsOnly.filter(i => i.st.includes("pause")).length;
-    const cntFind = songsOnly.filter(i => i.st.includes("find")).length;
-    const cntNone = songsOnly.filter(i => i.st.length === 0).length;
+    function updateStats() {
+      const songsOnly = SECTIONS.flatMap(s => s.items).filter(i => !i.interlude);
+      const cntOk = songsOnly.filter(i => i.st.includes("ok")).length;
+      const cntPause = songsOnly.filter(i => i.st.includes("pause")).length;
+      const cntFind = songsOnly.filter(i => i.st.includes("find")).length;
+      const cntNone = songsOnly.filter(i => i.st.length === 0).length;
 
-    statsRow.innerHTML = `
-      <div class="stat-chip"><span class="stat-num" style="color:#86e0b3">${cntOk}</span><span class="stat-lbl"><span class="ico-sm ok-ico">✓</span>data</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:#f4d28f">${cntPause}</span><span class="stat-lbl"><span class="ico-sm pause-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><rect x="3" y="2.5" width="3.6" height="11" rx="1"></rect><rect x="9.4" y="2.5" width="3.6" height="11" rx="1"></rect></svg></span>ร้อง+CLICK</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:#a9d2f2">${cntFind}</span><span class="stat-lbl"><svg class="ico-svg find-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>รอหา</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:#9e9a90">${cntNone}</span><span class="stat-lbl"><span class="dot none"></span>ยังไม่เริ่ม</span></div>
-    `;
+      statsRow.innerHTML = `
+        <div class="stat-chip"><span class="stat-num" style="color:#86e0b3">${cntOk}</span><span class="stat-lbl"><span class="ico-sm ok-ico">✓</span>data</span></div>
+        <div class="stat-chip"><span class="stat-num" style="color:#f4d28f">${cntPause}</span><span class="stat-lbl"><span class="ico-sm pause-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><rect x="3" y="2.5" width="3.6" height="11" rx="1"></rect><rect x="9.4" y="2.5" width="3.6" height="11" rx="1"></rect></svg></span>ร้อง+CLICK</span></div>
+        <div class="stat-chip"><span class="stat-num" style="color:#a9d2f2">${cntFind}</span><span class="stat-lbl"><svg class="ico-svg find-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>รอหา</span></div>
+        <div class="stat-chip"><span class="stat-num" style="color:#9e9a90">${cntNone}</span><span class="stat-lbl"><span class="dot none"></span>ยังไม่เริ่ม</span></div>
+      `;
+    }
+    updateStats();
+
 
     function render() {
       setlistEl.innerHTML = "";
@@ -1756,6 +1860,7 @@
     });
 
     render();
+    syncSetlistFromGoogleSheet();
 
 
     (function setupCoachMarks() {
