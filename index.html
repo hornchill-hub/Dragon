@@ -485,16 +485,13 @@
     }
 
     .gi {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 24px;
-      padding: 0 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-style: normal;
+      flex-shrink: 0;
     }
 
     .ico-sm.ok-ico {
@@ -522,8 +519,8 @@
       flex-shrink: 0;
     }
     .gi-pause .ico-sm.pause-ico {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
       background: #e5b869;
       color: #1c1406;
       box-shadow: 0 0 8px rgba(229, 184, 105, 0.35);
@@ -537,12 +534,9 @@
     .ico-svg.find-ico {
       color: #7ab3e0;
     }
-    .gi {
-      gap: 5px;
-    }
     .gi-ok .ico-sm.ok-ico {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
       background: #22c55e;
       color: #041d0f;
       font-size: 10.5px;
@@ -559,11 +553,31 @@
       border: 1px solid rgba(229, 184, 105, 0.42);
       color: #f4d28f;
     }
+    .gi-find .ico-svg { width: 15px; height: 15px; }
     .gi-find {
       background: var(--find-soft);
       border: 1px solid rgba(122, 179, 224, 0.42);
       color: #b4d8f4;
     }
+
+
+    .hc-play-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 180, 117, 0.48);
+      background: linear-gradient(180deg, #e5c98e 0%, #c49d56 100%);
+      color: #0b0b0d;
+      display: inline-grid;
+      place-items: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(212, 180, 117, 0.22), inset 0 1px 0 rgba(255, 252, 240, 0.55);
+      transition: transform 0.12s ease, filter 0.14s ease;
+    }
+    .hc-play-btn:hover { filter: brightness(1.06); }
+    .hc-play-btn:active { transform: scale(0.94); }
+    .hc-play-btn svg { width: 12px; height: 12px; margin-left: 1px; }
 
     /* Empty state */
     .empty-msg {
@@ -753,7 +767,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <span class="ver-pill">v0.2</span>
+        <span class="ver-pill">v0.3</span>
       </div>
 
       <div class="hero-titles">
@@ -1037,8 +1051,22 @@
             badge.className = `gi gi-${s}`;
             badge.setAttribute("role", "img");
             badge.setAttribute("aria-label", s);
-            badge.innerHTML = `${ICON_HTML[s] || ""}<span>${LABEL[s]}</span>`;
+            badge.title = LABEL[s];
+            badge.innerHTML = ICON_HTML[s] || "";
             ic.appendChild(badge);
+          }
+
+          if (!it.interlude && (it.st.includes("ok") || it.st.includes("pause"))) {
+            const playLink = document.createElement("a");
+            playLink.className = "hc-play-btn";
+            playLink.href = `https://hornchill-hub.github.io/hc-live/?song=${encodeURIComponent(it.name)}`;
+            playLink.target = "_blank";
+            playLink.rel = "noopener";
+            playLink.title = `เปิดเล่น “${it.name}” ใน HC Live`;
+            playLink.setAttribute("aria-label", `เปิดเล่น ${it.name} ใน HC Live`);
+            playLink.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4a.8.8 0 0 0 1.22.68l8.36-5.2a.8.8 0 0 0 0-1.36L5.22 2.12A.8.8 0 0 0 4 2.8z"/></svg>`;
+            playLink.addEventListener("click", (e) => e.stopPropagation());
+            ic.appendChild(playLink);
           }
 
           if (!it.interlude) row.appendChild(num);
