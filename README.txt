@@ -1,12 +1,14 @@
-dragon - Version 0.3
-====================
+dragon - Version 0.4 (PWA Ready)
+================================
 วันที่แพ็ก: 2026-12-25
 โปรเจกต์แยกสำหรับเซตลิสต์คอนเสิร์ต Dragon and The Sun 2027 (ธีม Obsidian & Champagne Gold)
 
-สิ่งใหม่ใน v0.3:
-- เพิ่มปุ่ม ▶ สีทองแชมเปญท้ายแถว (39 เพลงที่มีไฟล์เสียง) สำหรับกดข้ามไปเปิดโหลดเพลงนั้นใน HC Live ทันที (?song=...)
-- ปรับป้ายสถานะในแถวเพลงเป็นแบบไอคอนอย่างเดียว (28x28px) เพื่อเพิ่มพื้นที่แสดงชื่อเพลงยาวๆ บนจอมือถือ
+สิ่งใหม่ใน v0.4:
+- เพิ่มระบบ PWA เต็มรูปแบบ (manifest.json, ไอคอนแอป 192x192 & 512x512 PNG + SVG สีทองแชมเปญบนพื้นดำ และ Service Worker sw.js แคช dragon-pwa-v0.4)
+- รองรับการกด "ติดตั้งแอป" ลงหน้าจอหลัก Android (Chrome) และ iOS แบบเต็มจอ
 
 วิธีอัปโหลดขึ้น GitHub Pages:
-1. แตกไฟล์ ZIP แล้วอัปโหลดทับที่ https://github.com/hornchill-hub/Dragon/upload/main
-2. กด Commit changes รอ 1-2 นาทีแล้วเปิดที่ https://hornchill-hub.github.io/Dragon/
+1. แตกไฟล์ ZIP ทั้ง 7 ไฟล์
+2. อัปโหลดทับที่ https://github.com/hornchill-hub/Dragon/upload/main
+3. กด Commit changes รอ 1-2 นาที
+4. เปิด https://hornchill-hub.github.io/Dragon/ ในแอป Chrome (กดจุด 3 จุด -> เปิดใน Chrome) แล้วกด "เพิ่มลงในหน้าจอหลัก -> ติดตั้ง"
