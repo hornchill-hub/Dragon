@@ -200,49 +200,6 @@
     .qbtn svg { width: 17px; height: 17px; flex-shrink: 0; }
 
     /* Sleek 4-Column Stats Metric Strip */
-    .stats-meta {
-      margin-top: 8px;
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.01em;
-    }
-
-    .chord-sync-wrap {
-      margin-top: 7px;
-      display: flex;
-      justify-content: center;
-    }
-    .chord-sync-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(212, 180, 117, 0.22);
-      background: rgba(212, 180, 117, 0.06);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-    }
-    .chord-sync-btn:hover {
-      border-color: var(--border-gold-strong);
-      color: var(--gold-bright);
-      background: rgba(212, 180, 117, 0.12);
-    }
-    .chord-sync-btn.ready {
-      color: #9be0be;
-      border-color: rgba(101, 196, 150, 0.28);
-      background: rgba(101, 196, 150, 0.07);
-    }
-    .chord-sync-btn.syncing svg {
-      animation: spin 0.9s linear infinite;
-      color: var(--gold-bright);
-    }
-
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -836,14 +793,6 @@
       margin-bottom: 6px;
     }
 
-    footer {
-      text-align: center;
-      font-size: 11px;
-      color: #6d6960;
-      margin-top: 20px;
-      line-height: 1.6;
-    }
-
     .ios-banner {
       position: fixed;
       left: 12px;
@@ -911,6 +860,159 @@
       color: var(--text);
       border-color: var(--border-gold-strong);
     }
+
+    .ver-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .help-pill {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border-gold);
+      background: rgba(212, 180, 117, 0.08);
+      color: var(--gold-bright);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      padding: 0;
+    }
+    .help-pill:hover {
+      border-color: var(--border-gold-strong);
+      background: rgba(212, 180, 117, 0.18);
+    }
+
+    body.coach-lock {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    .coach-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .coach-layer.active { display: block; }
+
+    .coach-ring {
+      position: fixed;
+      border-radius: 12px;
+      pointer-events: none;
+      background: transparent;
+      transition: top 0.28s ease, left 0.28s ease, width 0.28s ease, height 0.28s ease, border-radius 0.28s ease;
+      box-shadow: 0 0 0 9999px rgba(6, 6, 8, 0.58), 0 0 18px rgba(253, 224, 71, 0.35);
+    }
+    .coach-ring svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .coach-ring-base {
+      fill: none;
+      stroke: rgba(253, 224, 71, 0.28);
+      stroke-width: 2;
+    }
+    .coach-ring-glow {
+      fill: none;
+      stroke: #fde047;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 28 72;
+      filter: drop-shadow(0 0 5px #fde047) drop-shadow(0 0 10px rgba(250, 204, 21, 0.85));
+      animation: coachRun 1.9s linear infinite;
+    }
+    @keyframes coachRun {
+      from { stroke-dashoffset: 100; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .coach-tip {
+      position: fixed;
+      width: min(88vw, 310px);
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(20, 20, 25, 0.97);
+      border: 1px solid rgba(253, 224, 71, 0.58);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 18px rgba(250, 204, 21, 0.18);
+      color: var(--text);
+      transition: top 0.28s ease, left 0.28s ease;
+      z-index: 62;
+    }
+    .coach-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .coach-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fde047;
+    }
+    .coach-step {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .coach-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e6e2d8;
+      margin-bottom: 10px;
+    }
+    .coach-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+    }
+    .coach-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .coach-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+    .coach-skip {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1b1b22;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .coach-next {
+      height: 28px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid #fef08a;
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #0b0b0d;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -926,7 +1028,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <span class="ver-pill">v0.6</span>
+        <div class="ver-wrap"><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.7</span></div>
       </div>
 
       <div class="hero-titles">
@@ -963,20 +1065,13 @@
       </div>
 
       <div class="stats-row" id="statsRow"></div>
-      <div class="stats-meta" id="statsMeta"></div>
-      <div class="chord-sync-wrap">
-        <button class="chord-sync-btn" id="chordSyncBtn" type="button" title="อัปเดตคอร์ดทั้งหมดจาก Google Drive ลงเครื่อง">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
-          <span id="chordSyncTxt">เตรียมข้อมูลคอร์ดในเครื่อง...</span>
-        </button>
-      </div>
     </header>
 
     <div class="toolbar">
       <div class="filters" id="filters">
         <button class="fchip active" data-f="all" type="button">ทั้งหมด</button>
         <button class="fchip" data-f="ok" type="button"><span class="ico-sm ok-ico">✓</span>data</button>
-        <button class="fchip" data-f="pause" type="button"><span class="ico-sm pause-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><rect x="3" y="2.5" width="3.6" height="11" rx="1"></rect><rect x="9.4" y="2.5" width="3.6" height="11" rx="1"></rect></svg></span>มีร้อง+คลิก</button>
+        <button class="fchip" data-f="pause" type="button"><span class="ico-sm pause-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><rect x="3" y="2.5" width="3.6" height="11" rx="1"></rect><rect x="9.4" y="2.5" width="3.6" height="11" rx="1"></rect></svg></span>มีร้อง+CLICK</button>
         <button class="fchip" data-f="find" type="button"><svg class="ico-svg find-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>รอหา data</button>
         <button class="fchip" data-f="none" type="button"><span class="dot none"></span>ยังไม่เริ่ม</button>
       </div>
@@ -984,11 +1079,6 @@
 
     <main id="setlist"></main>
     <div id="emptyMsg" class="empty-msg">ไม่พบเพลงที่ตรงกับตัวกรองนี้</div>
-
-    <footer>
-      โปรเจกต์ <strong>dragon</strong> (แยกจาก HC Live) • ธีม Obsidian &amp; Champagne Gold<br />
-      ดึงรูปคอร์ดอัตโนมัติจาก Google Drive (<code>คอร์ด dragon &amp; the sun</code>)
-    </footer>
   </div>
 
   <dialog id="d">
@@ -1014,6 +1104,26 @@
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </button>
   </aside>
+
+  <div class="coach-layer" id="coachLayer" aria-live="polite">
+    <div class="coach-ring" id="coachRing">
+      <svg aria-hidden="true">
+        <rect class="coach-ring-base" id="coachRectBase" x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="11" ry="11" pathLength="100"></rect>
+        <rect class="coach-ring-glow" id="coachRectGlow" x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="11" ry="11" pathLength="100"></rect>
+      </svg>
+    </div>
+    <div class="coach-tip" id="coachTip">
+      <div class="coach-top">
+        <span class="coach-title" id="coachTitle"></span>
+        <span class="coach-step" id="coachStep"></span>
+      </div>
+      <div class="coach-desc" id="coachDesc"></div>
+      <div class="coach-actions">
+        <button class="coach-skip" id="coachSkip" type="button">ข้าม</button>
+        <button class="coach-next" id="coachNext" type="button">ถัดไป</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const SECTIONS = [
@@ -1120,7 +1230,7 @@
 
     const LABEL = {
       ok: "data",
-      pause: "ร้อง+คลิก",
+      pause: "ร้อง+CLICK",
       find: "รอหา data"
     };
     const ICON_HTML = {
@@ -1141,17 +1251,10 @@
     const cntPause = songsOnly.filter(i => i.st.includes("pause")).length;
     const cntFind = songsOnly.filter(i => i.st.includes("find")).length;
     const cntNone = songsOnly.filter(i => i.st.length === 0).length;
-    const cntMulti = songsOnly.filter(i => i.st.length > 1).length;
-    const statsMeta = document.getElementById("statsMeta");
-    if (statsMeta) {
-      statsMeta.textContent = cntMulti > 0
-        ? `ทั้งหมด ${songsOnly.length} เพลง (ไม่รวม Interlude) • ${cntMulti} เพลงมี 2 สถานะ`
-        : `ทั้งหมด ${songsOnly.length} เพลง (ไม่รวม Interlude)`;
-    }
 
     statsRow.innerHTML = `
       <div class="stat-chip"><span class="stat-num" style="color:#86e0b3">${cntOk}</span><span class="stat-lbl"><span class="ico-sm ok-ico">✓</span>data</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:#f4d28f">${cntPause}</span><span class="stat-lbl"><span class="ico-sm pause-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><rect x="3" y="2.5" width="3.6" height="11" rx="1"></rect><rect x="9.4" y="2.5" width="3.6" height="11" rx="1"></rect></svg></span>ร้อง+คลิก</span></div>
+      <div class="stat-chip"><span class="stat-num" style="color:#f4d28f">${cntPause}</span><span class="stat-lbl"><span class="ico-sm pause-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><rect x="3" y="2.5" width="3.6" height="11" rx="1"></rect><rect x="9.4" y="2.5" width="3.6" height="11" rx="1"></rect></svg></span>ร้อง+CLICK</span></div>
       <div class="stat-chip"><span class="stat-num" style="color:#a9d2f2">${cntFind}</span><span class="stat-lbl"><svg class="ico-svg find-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>รอหา</span></div>
       <div class="stat-chip"><span class="stat-num" style="color:#9e9a90">${cntNone}</span><span class="stat-lbl"><span class="dot none"></span>ยังไม่เริ่ม</span></div>
     `;
@@ -1287,8 +1390,6 @@
     const dt = document.getElementById("dt");
     const db = document.getElementById("db");
     const zp = document.getElementById("zp");
-    const chordSyncBtn = document.getElementById("chordSyncBtn");
-    const chordSyncTxt = document.getElementById("chordSyncTxt");
 
     function openChordDB() {
       if (chordDbPromise) return chordDbPromise;
@@ -1380,12 +1481,7 @@
       }
     }
 
-    function setSyncStatus(text, mode = '') {
-      if (!chordSyncBtn || !chordSyncTxt) return;
-      chordSyncTxt.textContent = text;
-      chordSyncBtn.classList.remove('syncing', 'ready');
-      if (mode) chordSyncBtn.classList.add(mode);
-    }
+    function setSyncStatus() {}
 
     function normalizeChordText(str) {
       return String(str || '')
@@ -1564,6 +1660,9 @@
       const myEpoch = ++chordSyncEpoch;
       currentSongItem = it;
       dt.textContent = it.interlude ? it.name : `${it.n}. ${it.name}`;
+      revokeActiveChordUrl();
+      db.classList.remove('is-image');
+      db.innerHTML = '';
       if (!dlg.open && typeof dlg.showModal === "function") dlg.showModal();
       chordZoom = 1;
       zp.textContent = '100%';
@@ -1631,15 +1730,12 @@
       requestAnimationFrame(() => { if (dlg.open) applyZoom(); });
     }
     dfsBtn.onclick = () => setChordFullscreen(!dlg.classList.contains("is-fs"));
-    dlg.addEventListener("close", () => { setChordFullscreen(false); revokeActiveChordUrl(); });
+    dlg.addEventListener("close", () => { setChordFullscreen(false); revokeActiveChordUrl(); db.classList.remove("is-image"); db.innerHTML = ""; });
     document.getElementById("dc").onclick = () => dlg.close();
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
     window.addEventListener("resize", () => { if (dlg.open) applyZoom(); });
 
     loadCachedChordIndex();
-    if (chordSyncBtn) {
-      chordSyncBtn.addEventListener("click", () => precacheAllChords(true));
-    }
     idbGetAllMeta().then((meta) => {
       if (meta.size > 0 && !chordSyncRunning) {
         setSyncStatus(`คอร์ดในเครื่อง ${meta.size} ไฟล์ • กำลังตรวจสอบ...`, 'ready');
@@ -1660,6 +1756,147 @@
     });
 
     render();
+
+
+    (function setupCoachMarks() {
+      const layer = document.getElementById('coachLayer');
+      const ring = document.getElementById('coachRing');
+      const tip = document.getElementById('coachTip');
+      const titleEl = document.getElementById('coachTitle');
+      const stepEl = document.getElementById('coachStep');
+      const descEl = document.getElementById('coachDesc');
+      const skipBtn = document.getElementById('coachSkip');
+      const nextBtn = document.getElementById('coachNext');
+      const helpBtn = document.getElementById('btnHelpGuide');
+      if (!layer || !ring || !tip) return;
+
+      const COACH_KEY = 'dragon_coach_seen_v7';
+      let stepIdx = -1;
+
+      const steps = [
+        {
+          getEl: () => document.getElementById('statsRow'),
+          pad: 5,
+          radius: 14,
+          title: 'สถานะไอคอน',
+          descHtml: '<div class="coach-legend">'
+            + '<span class="coach-leg-item"><span class="ico-sm ok-ico">✓</span>มี Data ครบ</span>'
+            + '<span class="coach-leg-item"><span class="ico-sm pause-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10"><rect x="3" y="2.5" width="3.6" height="11" rx="1"></rect><rect x="9.4" y="2.5" width="3.6" height="11" rx="1"></rect></svg></span>มีร้อง+CLICK</span>'
+            + '<span class="coach-leg-item"><svg class="ico-svg find-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>รอหา Data</span>'
+            + '</div>'
+        },
+        {
+          getEl: () => document.querySelector('.song-btn[data-n="1"]') || document.querySelector('.song-btn:not([data-n="INT"])'),
+          pad: 6,
+          radius: 10,
+          title: 'แตะที่ชื่อเพลงเพื่อดูคอร์ด',
+          desc: ''
+        },
+        {
+          getEl: () => {
+            const row = document.querySelector('.song-btn[data-n="1"]')?.closest('.song');
+            return row ? row.querySelector('.hc-play-btn') : document.querySelector('.hc-play-btn');
+          },
+          pad: 5,
+          radius: 11,
+          title: 'กดเพื่อเปิดเพลงนี้ใน HC Live',
+          desc: ''
+        }
+      ];
+
+      function positionCurrent() {
+        if (stepIdx < 0 || stepIdx >= steps.length) return;
+        const st = steps[stepIdx];
+        const target = st.getEl();
+        if (!target) { finishCoach(); return; }
+
+        const r = target.getBoundingClientRect();
+        const pad = st.pad || 5;
+        const top = Math.max(4, r.top - pad);
+        const left = Math.max(4, r.left - pad);
+        const w = Math.min(window.innerWidth - left - 4, r.width + pad * 2);
+        const h = r.height + pad * 2;
+
+        ring.style.top = top + 'px';
+        ring.style.left = left + 'px';
+        ring.style.width = w + 'px';
+        ring.style.height = h + 'px';
+        const rad = st.radius || 12;
+        ring.style.borderRadius = rad + 'px';
+        const rBase = document.getElementById('coachRectBase');
+        const rGlow = document.getElementById('coachRectGlow');
+        if (rBase && rGlow) {
+          [rBase, rGlow].forEach((el) => {
+            el.setAttribute('rx', rad);
+            el.setAttribute('ry', rad);
+          });
+        }
+
+        const tipW = Math.min(window.innerWidth * 0.88, 310);
+        const tipH = tip.offsetHeight || 110;
+        let tipLeft = left + w / 2 - tipW / 2;
+        tipLeft = Math.max(12, Math.min(window.innerWidth - tipW - 12, tipLeft));
+
+        const spaceBelow = window.innerHeight - (top + h);
+        let tipTop = spaceBelow >= tipH + 18 ? (top + h + 12) : Math.max(12, top - tipH - 12);
+
+        tip.style.left = tipLeft + 'px';
+        tip.style.top = tipTop + 'px';
+      }
+
+      function showStep(idx) {
+        if (idx >= steps.length) { finishCoach(); return; }
+        stepIdx = idx;
+        const st = steps[idx];
+        const target = st.getEl();
+        if (!target) { finishCoach(); return; }
+
+        titleEl.textContent = st.title;
+        stepEl.textContent = `${idx + 1} / ${steps.length}`;
+        if (st.descHtml) {
+          descEl.innerHTML = st.descHtml;
+          descEl.style.display = 'block';
+        } else {
+          descEl.textContent = st.desc || '';
+          descEl.style.display = st.desc ? 'block' : 'none';
+        }
+        nextBtn.textContent = idx === steps.length - 1 ? 'เข้าใจแล้ว' : 'ถัดไป';
+        document.body.classList.remove('coach-lock');
+        const rect = target.getBoundingClientRect();
+        if (rect.top < 70 || rect.bottom > window.innerHeight - 150) {
+          target.scrollIntoView({ behavior: 'auto', block: 'center' });
+        }
+        layer.classList.add('active');
+        positionCurrent();
+        requestAnimationFrame(() => {
+          positionCurrent();
+          if (stepIdx >= 0) document.body.classList.add('coach-lock');
+        });
+      }
+
+      function finishCoach() {
+        stepIdx = -1;
+        layer.classList.remove('active');
+        document.body.classList.remove('coach-lock');
+        try { localStorage.setItem(COACH_KEY, '1'); } catch {}
+      }
+
+      skipBtn.addEventListener('click', finishCoach);
+      nextBtn.addEventListener('click', () => showStep(stepIdx + 1));
+      layer.addEventListener('click', (e) => { if (e.target === layer) showStep(stepIdx + 1); });
+      layer.addEventListener('touchmove', (e) => { if (stepIdx >= 0) e.preventDefault(); }, { passive: false });
+      layer.addEventListener('wheel', (e) => { if (stepIdx >= 0) e.preventDefault(); }, { passive: false });
+      window.addEventListener('resize', positionCurrent);
+      window.addEventListener('scroll', positionCurrent, { passive: true });
+
+      if (helpBtn) helpBtn.addEventListener('click', () => showStep(0));
+
+      let seen = false;
+      try { seen = localStorage.getItem(COACH_KEY) === '1'; } catch {}
+      if (!seen) {
+        setTimeout(() => showStep(0), 450);
+      }
+    })();
 
     (function setupIosInstallBanner() {
       const banner = document.getElementById('iosBanner');
