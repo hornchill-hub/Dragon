@@ -1028,7 +1028,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8.1</span></div>
+        <div class="ver-wrap"><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8.2</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1951,6 +1951,11 @@
 
       function showStep(idx) {
         if (idx >= steps.length) { finishCoach(); return; }
+        if (idx === 0 && typeof activeFilter !== 'undefined' && activeFilter !== 'all') {
+          activeFilter = 'all';
+          document.querySelectorAll('#filters .fchip').forEach(b => b.classList.toggle('active', b.dataset.f === 'all'));
+          if (typeof render === 'function') render();
+        }
         stepIdx = idx;
         const st = steps[idx];
         const target = st.getEl();
@@ -1966,16 +1971,24 @@
           descEl.style.display = st.desc ? 'block' : 'none';
         }
         nextBtn.textContent = idx === steps.length - 1 ? 'เข้าใจแล้ว' : 'ถัดไป';
+
         document.body.classList.remove('coach-lock');
         const rect = target.getBoundingClientRect();
-        if (rect.top < 70 || rect.bottom > window.innerHeight - 150) {
-          target.scrollIntoView({ behavior: 'auto', block: 'center' });
+        if (rect.top < 70 || rect.bottom > window.innerHeight - 160) {
+          target.scrollIntoView({ behavior: 'instant', block: 'center' });
         }
+
+        const wasActive = layer.classList.contains('active');
+        if (!wasActive) ring.style.transition = 'none';
         layer.classList.add('active');
+        document.body.classList.add('coach-lock');
         positionCurrent();
         requestAnimationFrame(() => {
           positionCurrent();
-          if (stepIdx >= 0) document.body.classList.add('coach-lock');
+          requestAnimationFrame(() => {
+            if (!wasActive) ring.style.transition = '';
+            positionCurrent();
+          });
         });
       }
 
