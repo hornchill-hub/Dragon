@@ -39,6 +39,7 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    html { scrollbar-gutter: stable; }
     html, body {
       margin: 0;
       padding: 0;
@@ -527,13 +528,6 @@
       color: #1c1406;
       flex-shrink: 0;
     }
-    .gi-pause .ico-sm.pause-ico {
-      width: 16px;
-      height: 16px;
-      background: #e5b869;
-      color: #1c1406;
-      box-shadow: 0 0 8px rgba(229, 184, 105, 0.35);
-    }
 
     .ico-svg {
       width: 13px;
@@ -542,31 +536,6 @@
     }
     .ico-svg.find-ico {
       color: #7ab3e0;
-    }
-    .gi-ok .ico-sm.ok-ico {
-      width: 16px;
-      height: 16px;
-      background: #22c55e;
-      color: #041d0f;
-      font-size: 10.5px;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
-    }
-
-    .gi-ok {
-      background: transparent;
-      border: none;
-      color: #9be0be;
-    }
-    .gi-pause {
-      background: transparent;
-      border: none;
-      color: #f4d28f;
-    }
-    .gi-find .ico-svg { width: 15px; height: 15px; }
-    .gi-find {
-      background: transparent;
-      border: none;
-      color: #9cc6ea;
     }
 
 
@@ -1047,7 +1016,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8.4</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8.5</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1195,7 +1164,7 @@
           { n: "17.1", name: "ขอเป็นคนของเธอ", st: ["ok"] },
           { n: "17.2", name: "ฝากความยินดี", st: ["ok"], note: "ขาด AC GT ถ้าหาไม่ได้ ต้องอัดใหม่" },
           { n: "18", name: "ใจเรายังตรงกันอยู่มั้ย", st: ["ok"] },
-          { n: "19", name: "เกิดมาแค่รักกัน", st: ["pause", "find"] },
+          { n: "19", name: "เกิดมาแค่รักกัน", st: ["ok"] },
           { n: "20", name: "แผลในใจ", st: ["pause"] }
         ]
       },
@@ -1236,7 +1205,7 @@
           { n: "33.2", name: "กอด", st: ["ok"] },
           { n: "34", name: "แพ้ช่างมัน", st: ["pause"] },
           { n: "35", name: "เกินคำว่ารัก", st: ["ok"] },
-          { n: "36", name: "ความทรงจำครั้งสุดท้าย", st: ["find"] },
+          { n: "36", name: "ความทรงจำครั้งสุดท้าย", st: ["pause"] },
           { n: "37", name: "เพลงสุดท้าย", st: ["pause"] }
         ]
       },
@@ -1250,7 +1219,7 @@
 
     const SETLIST_SHEET_ID = '1cAA9zdt7-Wl3f_6OqjQCoHhVxkPGWW59WW8Ibe9vewE';
     const SETLIST_SHEET_TAB = 'Setlist';
-    const SETLIST_CACHE_KEY = 'dragon_setlist_cache_v84';
+    const SETLIST_CACHE_KEY = 'dragon_setlist_cache_v85';
 
     let SECTIONS = (() => {
       try {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dragon-pwa-v0.8.4';
+const CACHE_NAME = 'dragon-pwa-v0.8.5';
 const ASSETS = [
   './',
   './index.html',
