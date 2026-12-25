@@ -1,11 +1,13 @@
-const CACHE_NAME = 'dragon-pwa-v0.8.6';
+const CACHE_NAME = 'dragon-pwa-v0.8.7';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './icon.svg'
+  './icon.svg',
+  './Ton_Minimal_English_Light.woff2',
+  './Ton_Minimal_Thai_Light.woff2'
 ];
 
 self.addEventListener('install', (e) => {
