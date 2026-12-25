@@ -1047,7 +1047,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8.3</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8.4</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1180,8 +1180,9 @@
         title: "— สนุกสดใส —",
         items: [
           { n: "11", name: "ยิ้มเข้าไว้", st: ["ok"] },
-          { n: "12", name: "Thai Girl", st: ["pause"] },
-          { n: "13", name: "It’s gonna be ok", st: ["pause"] },
+          { n: "12", name: "Thai Girl", st: ["ok"] },
+          { n: "12.1", name: "Thai Girl ReArrange", st: ["ok"] },
+          { n: "13", name: "It’s gonna be ok", st: ["ok"] },
           { n: "14", name: "หุ่นกระป๋อง", st: ["pause"] },
           { n: "15", name: "หยุดฝันก็ไปไม่ถึง", st: ["pause"] },
           { n: "16", name: "หูเบา", st: ["pause"] },
@@ -1210,7 +1211,7 @@
         title: "— ต่อเนื่อง —",
         items: [
           { n: "24", name: "รอฉันหรือเปล่า", st: ["ok"] },
-          { n: "25.1", name: "รับได้ทุกอย่าง", st: [] },
+          { n: "25.1", name: "รับได้ทุกอย่าง", st: ["ok"] },
           { n: "25.2", name: "ขอเช็ดน้ำตา", st: ["ok"] },
           { n: "25.3", name: "ซบที่อกฉัน", st: ["ok"] },
           { n: "26", name: "ตายก็ยอม", st: ["ok"] },
@@ -1234,8 +1235,8 @@
           { n: "33.1", name: "หนาว", st: ["ok"] },
           { n: "33.2", name: "กอด", st: ["ok"] },
           { n: "34", name: "แพ้ช่างมัน", st: ["pause"] },
-          { n: "35", name: "เกินคำว่ารัก", st: [] },
-          { n: "36", name: "ความทรงจำครั้งสุดท้าย", st: [] },
+          { n: "35", name: "เกินคำว่ารัก", st: ["ok"] },
+          { n: "36", name: "ความทรงจำครั้งสุดท้าย", st: ["find"] },
           { n: "37", name: "เพลงสุดท้าย", st: ["pause"] }
         ]
       },
@@ -1249,7 +1250,7 @@
 
     const SETLIST_SHEET_ID = '1cAA9zdt7-Wl3f_6OqjQCoHhVxkPGWW59WW8Ibe9vewE';
     const SETLIST_SHEET_TAB = 'Setlist';
-    const SETLIST_CACHE_KEY = 'dragon_setlist_cache_v8';
+    const SETLIST_CACHE_KEY = 'dragon_setlist_cache_v84';
 
     let SECTIONS = (() => {
       try {
@@ -1353,7 +1354,7 @@
           reject(new Error('JSONP load error'));
         };
         script.async = true;
-        script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=${encodeURIComponent(tabName)}&tqx=responseHandler:${cbName}&_t=${Date.now()}`;
+        script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=${encodeURIComponent(tabName)}&headers=1&tqx=out:json;responseHandler:${cbName}&_t=${Date.now()}`;
         document.head.appendChild(script);
       });
     }
@@ -1366,7 +1367,7 @@
         try {
           data = await fetchGvizJsonp(SETLIST_SHEET_ID, SETLIST_SHEET_TAB);
         } catch (jsonpErr) {
-          const url = `https://docs.google.com/spreadsheets/d/${SETLIST_SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SETLIST_SHEET_TAB)}&tqx=out:json&_t=${Date.now()}`;
+          const url = `https://docs.google.com/spreadsheets/d/${SETLIST_SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SETLIST_SHEET_TAB)}&headers=1&tqx=out:json&_t=${Date.now()}`;
           const res = await fetch(url, { cache: 'no-store' });
           if (res.ok) {
             const txt = await res.text();
@@ -2051,7 +2052,7 @@
 
         document.body.classList.remove('coach-lock');
         const rect = target.getBoundingClientRect();
-        if (rect.top < 70 || rect.bottom > window.innerHeight - 160) {
+        if (rect.top < 140 || rect.bottom > window.innerHeight - 160) {
           target.scrollIntoView({ behavior: 'instant', block: 'center' });
         }
 
@@ -2060,6 +2061,7 @@
         layer.classList.add('active');
         document.body.classList.add('coach-lock');
         positionCurrent();
+        setTimeout(positionCurrent, 140);
         requestAnimationFrame(() => {
           positionCurrent();
           requestAnimationFrame(() => {

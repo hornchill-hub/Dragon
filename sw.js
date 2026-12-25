@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dragon-pwa-v0.8.3';
+const CACHE_NAME = 'dragon-pwa-v0.8.4';
 const ASSETS = [
   './',
   './index.html',
@@ -38,6 +38,7 @@ self.addEventListener('fetch', (e) => {
     url.includes('googleapis.com') ||
     url.includes('googleusercontent.com') ||
     url.includes('drive.google.com') ||
+    url.includes('docs.google.com') ||
     url.includes('workers.dev') ||
     url.includes('fonts.googleapis.com') ||
     url.includes('fonts.gstatic.com')
