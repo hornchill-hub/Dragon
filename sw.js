@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dragon-pwa-v0.9.3';
+const CACHE_NAME = 'dragon-pwa-v0.9.4';
 const ASSETS = [
   './',
   './index.html',
@@ -65,8 +65,8 @@ self.addEventListener('fetch', (e) => {
   try { pathname = new URL(url).pathname; } catch {}
 
   const isLiveHtml =
-    pathname === '/live' ||
-    pathname === '/live/' ||
+    pathname.endsWith('/live') ||
+    pathname.endsWith('/live/') ||
     pathname.endsWith('/live.html');
   const isHtml =
     req.mode === 'navigate' ||

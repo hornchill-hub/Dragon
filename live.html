@@ -1130,13 +1130,6 @@
       color: #ffd8c7;
       box-shadow: 0 0 8px rgba(255, 100, 50, 0.2);
     }
-    #btnImport {
-      background: linear-gradient(135deg, #ff5e3a, #ff9933);
-      border: 1px solid rgba(255, 185, 120, 0.85);
-      color: #111;
-      font-weight: 800;
-      box-shadow: 0 0 13px rgba(255, 108, 52, 0.5);
-    }
 
     .readout {
       background: rgba(10, 13, 20, 0.9);
@@ -2033,12 +2026,6 @@
       border-color: rgba(232, 207, 152, 0.38) !important;
       color: #f5f2eb !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-    }
-    #btnImport {
-      background: linear-gradient(180deg, #d8b97a 0%, #b8944f 100%) !important;
-      border-color: #e8cf98 !important;
-      color: #0b0b0d !important;
-      font-weight: 700 !important;
     }
     #btnUndo {
       border-color: rgba(212, 180, 117, 0.35) !important;
@@ -5100,9 +5087,6 @@
       }
     });
 
-    const openFilePicker = () => { fileInput.value = ''; fileInput.click(); };
-    const btnImportEl = document.getElementById('btnImport');
-    if (btnImportEl) btnImportEl.addEventListener('click', openFilePicker);
     fileInput.addEventListener('change', () => handleBatchFiles(fileInput.files));
 
     document.getElementById('btnCancelTrack').addEventListener('click', () => document.getElementById('trackModal').classList.remove('open'));
@@ -5307,29 +5291,6 @@
       }
     }
 
-    const btnSaveProjectEl = document.getElementById('btnSaveProject');
-    if (btnSaveProjectEl) btnSaveProjectEl.addEventListener('click', () => {
-      const index = readProjectsIndex();
-      const current = state.lastSavedProjectId ? index.find(p => p.id === state.lastSavedProjectId) : null;
-      const hintEl = document.getElementById('currentProjectHint');
-      const overwriteBtn = document.getElementById('btnOverwriteProj');
-      const saveAsBtn = document.getElementById('btnConfirmSaveProj');
-      const nameInput = document.getElementById('projectNameInput');
-
-      if (current) {
-        hintEl.style.display = 'block';
-        hintEl.textContent = `โปรเจกต์ปัจจุบัน: ${current.name}`;
-        overwriteBtn.style.display = 'inline-flex';
-        saveAsBtn.textContent = 'Save As';
-        nameInput.value = current.name;
-      } else {
-        hintEl.style.display = 'none';
-        overwriteBtn.style.display = 'none';
-        saveAsBtn.textContent = 'Save';
-        nameInput.value = 'HC Live ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-      }
-      document.getElementById('saveProjectModal').classList.add('open');
-    });
 
     document.getElementById('btnCancelSaveProj').addEventListener('click', () => document.getElementById('saveProjectModal').classList.remove('open'));
 

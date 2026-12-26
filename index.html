@@ -1019,7 +1019,7 @@
       cursor: pointer;
     }
   
-    /* === Setlist Version Switcher (v0.9.3 — อัพเดทลิส ครั้งที่ 2) === */
+    /* === Setlist Version Switcher (v0.9.4 — อัพเดทลิส ครั้งที่ 2) === */
     .list-ver-switcher {
       display: inline-flex;
       gap: 4px;
@@ -1047,7 +1047,7 @@
       box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.55);
     }
 
-    /* === Medley Group Card (v0.9.3) === */
+    /* === Medley Group Card (v0.9.4) === */
     .medley-card {
       position: relative;
       margin: 6px 0;
@@ -1123,7 +1123,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.3</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.4</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1527,16 +1527,20 @@
     }
 
     let isSyncingSheet = false;
+    let sheetSyncEpoch = 0;
     async function syncSetlistFromGoogleSheet() {
-      if (!SETLIST_SHEET_ID || isSyncingSheet) return;
+      if (!SETLIST_SHEET_ID) return;
+      const myEpoch = ++sheetSyncEpoch;
+      const targetTab = SETLIST_SHEET_TAB;
+      const targetCacheKey = SETLIST_CACHE_KEY;
       isSyncingSheet = true;
       updateSyncPill('loading', '↻ ซิงก์...');
       try {
         let data = null;
         try {
-          data = await fetchGvizJsonp(SETLIST_SHEET_ID, SETLIST_SHEET_TAB);
+          data = await fetchGvizJsonp(SETLIST_SHEET_ID, targetTab);
         } catch (jsonpErr) {
-          const url = `https://docs.google.com/spreadsheets/d/${SETLIST_SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SETLIST_SHEET_TAB)}&headers=1&tqx=out:json&_t=${Date.now()}`;
+          const url = `https://docs.google.com/spreadsheets/d/${SETLIST_SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(targetTab)}&headers=1&tqx=out:json&_t=${Date.now()}`;
           const res = await fetch(url, { cache: 'no-store' });
           if (res.ok) {
             const txt = await res.text();
@@ -1544,6 +1548,7 @@
             if (m) data = JSON.parse(m[1]);
           }
         }
+        if (myEpoch !== sheetSyncEpoch) return;
         const freshSections = data ? buildSectionsFromGviz(data) : null;
         if (!freshSections) {
           updateSyncPill('err', '● ออฟไลน์');
@@ -1553,21 +1558,22 @@
         const nextJson = JSON.stringify(freshSections);
         if (prevJson !== nextJson) {
           SECTIONS = freshSections;
-          try { localStorage.setItem(SETLIST_CACHE_KEY, nextJson); } catch {}
+          try { localStorage.setItem(targetCacheKey, nextJson); } catch {}
           if (typeof updateStats === 'function') updateStats();
           if (typeof render === 'function') render();
         } else {
-          try { localStorage.setItem(SETLIST_CACHE_KEY, nextJson); } catch {}
+          try { localStorage.setItem(targetCacheKey, nextJson); } catch {}
         }
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         updateSyncPill('ok', `● ซิงก์ ${hh}:${mm}`);
       } catch (err) {
+        if (myEpoch !== sheetSyncEpoch) return;
         console.warn('Setlist sheet sync skipped:', err);
         updateSyncPill('err', '● ออฟไลน์');
       } finally {
-        isSyncingSheet = false;
+        if (myEpoch === sheetSyncEpoch) isSyncingSheet = false;
       }
     }
 
@@ -1904,8 +1910,6 @@
       }
     }
 
-    function setSyncStatus() {}
-
     function normalizeChordText(str) {
       return String(str || '')
         .replace(/\.(png|jpe?g|webp|gif)$/i, '')
@@ -1979,14 +1983,9 @@
       try {
         const existing = await idbGetAllMeta();
         if (navigator.onLine === false) {
-          setSyncStatus(
-            existing.size > 0 ? `โหมดออฟไลน์ • คอร์ดในเครื่อง ${existing.size} ไฟล์` : 'โหมดออฟไลน์ • ยังไม่มีคอร์ดในเครื่อง',
-            existing.size > 0 ? 'ready' : ''
-          );
           return;
         }
 
-        setSyncStatus('กำลังเช็กรายการคอร์ดจาก Drive...', 'syncing');
         const files = await fetchChordFilesFromDrive(true);
         const validIds = new Set(files.map(f => f.id));
 
@@ -2007,11 +2006,9 @@
         let done = total - queue.length;
 
         if (queue.length === 0) {
-          setSyncStatus(`คอร์ดในเครื่อง ${total}/${total} • พร้อมเปิดทันที`, 'ready');
           return;
         }
 
-        setSyncStatus(`กำลังเก็บคอร์ดลงเครื่อง ${done}/${total}...`, 'syncing');
         const CONCURRENCY = 4;
         let cursor = 0;
 
@@ -2023,18 +2020,12 @@
               await fetchChordBlobAndStore(f);
               done++;
             } catch {}
-            setSyncStatus(`กำลังเก็บคอร์ดลงเครื่อง ${done}/${total}...`, 'syncing');
           }
         }
 
         await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker));
-        setSyncStatus(`คอร์ดในเครื่อง ${done}/${total} • พร้อมเปิดทันที`, done === total ? 'ready' : '');
       } catch {
         const existing = await idbGetAllMeta();
-        setSyncStatus(
-          existing.size > 0 ? `คอร์ดในเครื่อง ${existing.size} ไฟล์ • แตะเพื่อซิงก์` : 'แตะเพื่อโหลดคอร์ดเก็บลงเครื่อง',
-          existing.size > 0 ? 'ready' : ''
-        );
       } finally {
         chordSyncRunning = false;
       }
@@ -2161,7 +2152,6 @@
     loadCachedChordIndex();
     idbGetAllMeta().then((meta) => {
       if (meta.size > 0 && !chordSyncRunning) {
-        setSyncStatus(`คอร์ดในเครื่อง ${meta.size} ไฟล์ • กำลังตรวจสอบ...`, 'ready');
       }
       setTimeout(() => precacheAllChords(false), 1200);
     });
@@ -2218,7 +2208,7 @@
         },
         {
           getEl: () => {
-            const row = document.querySelector('.song-btn[data-n="1"]')?.closest('.song');
+            const row = document.querySelector('.song-btn[data-n="1"]')?.closest('.r');
             return row ? row.querySelector('.hc-play-btn') : document.querySelector('.hc-play-btn');
           },
           pad: 5,
@@ -2369,7 +2359,7 @@
       });
     }
   
-    // === Setlist Version Switcher Wiring (v0.9.3) ===
+    // === Setlist Version Switcher Wiring (v0.9.4) ===
     (() => {
       const btnV2 = document.getElementById('btnListV2');
       const btnV1 = document.getElementById('btnListV1');
