@@ -1019,7 +1019,7 @@
       cursor: pointer;
     }
   
-    /* === Setlist Version Switcher (v0.9.1 — อัพเดทลิส ครั้งที่ 2) === */
+    /* === Setlist Version Switcher (v0.9.2 — อัพเดทลิส ครั้งที่ 2) === */
     .list-ver-switcher {
       display: inline-flex;
       gap: 4px;
@@ -1046,7 +1046,69 @@
       color: #f7e6bf;
       box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.55);
     }
-</style>
+
+    /* === Medley Group Card (v0.9.2) === */
+    .medley-card {
+      position: relative;
+      margin: 6px 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(232, 198, 128, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border: 1px solid rgba(232, 198, 128, 0.28);
+      border-left: 3px solid #d9b166;
+      overflow: hidden;
+    }
+    html[data-theme="light"] .medley-card {
+      background: linear-gradient(180deg, rgba(198, 152, 72, 0.08) 0%, rgba(255, 255, 255, 0.82) 100%);
+      border-color: rgba(176, 134, 62, 0.30);
+      border-left-color: #b88732;
+    }
+    .medley-card-rows {
+      position: relative;
+      padding: 2px 0;
+    }
+    .medley-card-rows::before {
+      content: "";
+      position: absolute;
+      left: 31.5px;
+      top: 20px;
+      bottom: 20px;
+      width: 1.5px;
+      background: linear-gradient(180deg, rgba(232, 198, 128, 0.55), rgba(232, 198, 128, 0.18));
+      pointer-events: none;
+    }
+    .medley-card .r {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      padding: 8px 12px 8px 12px !important;
+      position: relative;
+    }
+    .medley-card .r + .r {
+      border-top: 1px dashed rgba(255, 255, 255, 0.07) !important;
+    }
+    html[data-theme="light"] .medley-card .r + .r {
+      border-top-color: rgba(0, 0, 0, 0.07) !important;
+    }
+    .medley-card .r .n {
+      position: relative;
+      z-index: 1;
+      width: 40px;
+      min-width: 40px;
+      height: 24px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #1b1916;
+      border-color: rgba(232, 198, 128, 0.35);
+      color: #e8c680;
+    }
+    html[data-theme="light"] .medley-card .r .n {
+      background: #fffdf8;
+      border-color: rgba(176, 134, 62, 0.40);
+      color: #8c631c;
+    }
+
+  </style>
 </head>
 <body>
   <div class="wrap">
@@ -1061,7 +1123,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.1</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.2</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1298,12 +1360,12 @@
         { n: "16.2", name: "ปฏิเสธไม่ได้ว่ารักเธอ", st: [] },
         { n: "16.3", name: "ขอเป็นคนของเธอ", st: ["ok"] },
         { n: "17", name: "ใจเรายังตรงกันอยู่มั้ย", st: ["ok"] },
-        { n: "18", name: "เกิดมาแค่รักกัน", st: ["ok"] },
-        { n: "19", name: "ความทรงจำ", st: [] }
+        { n: "18", name: "เกิดมาแค่รักกัน", st: ["ok"] }
       ]},
       { title: "— เศร้าดิ่ง —", items: [
-        { n: "20", name: "ละครรักแท้", st: ["pause"] },
-        { n: "21", name: "เจ้าหญิงนิทรา", st: [] },
+        { n: "19", name: "ละครรักแท้", st: ["pause"] },
+        { n: "20", name: "เจ้าหญิงนิทรา", st: [] },
+        { n: "21", name: "ความทรงจำ", st: [] },
         { n: "22", name: "กราบดิน", st: ["pause"] }
       ]},
       { title: "— BLACK OUT —", items: [
@@ -1558,6 +1620,124 @@
     updateStats();
 
 
+    function getMedleyBase(n) {
+      if (!n) return null;
+      const m = String(n).trim().match(/^(\d+)\.(\d+)$/);
+      return m ? m[1] : null;
+    }
+
+    function groupMedleyItems(items) {
+      const groups = [];
+      let i = 0;
+      while (i < items.length) {
+        const it = items[i];
+        const base = getMedleyBase(it.n);
+        if (base) {
+          const cluster = [it];
+          let j = i + 1;
+          while (j < items.length && getMedleyBase(items[j].n) === base) {
+            cluster.push(items[j]);
+            j++;
+          }
+          if (cluster.length >= 2) {
+            groups.push({ type: "medley", base, items: cluster });
+          } else {
+            groups.push({ type: "single", item: it });
+          }
+          i = j;
+        } else {
+          const intMatch = String(it.n || "").trim().match(/^(\d+)$/);
+          if (intMatch && i + 1 < items.length && getMedleyBase(items[i + 1].n) === intMatch[1]) {
+            const b = intMatch[1];
+            const cluster = [it];
+            let j = i + 1;
+            while (j < items.length && getMedleyBase(items[j].n) === b) {
+              cluster.push(items[j]);
+              j++;
+            }
+            groups.push({ type: "medley", base: b, items: cluster });
+            i = j;
+          } else {
+            groups.push({ type: "single", item: it });
+            i++;
+          }
+        }
+      }
+      return groups;
+    }
+
+    function buildSongRow(it) {
+      const row = document.createElement("div");
+      row.className = "r" + (it.interlude ? " is-interlude" : "");
+
+      const num = document.createElement("span");
+      num.className = "n";
+      num.textContent = it.n;
+
+      const nm = document.createElement("span");
+      nm.className = "nm";
+
+      const line = document.createElement("div");
+      line.className = "nm-line";
+
+      const btn = document.createElement("button");
+      btn.className = "song-btn";
+      btn.type = "button";
+      btn.dataset.n = it.n;
+      btn.textContent = it.name;
+      btn.onclick = () => openChord(it);
+      line.appendChild(btn);
+
+      if (it.note) {
+        const nb = document.createElement("button");
+        nb.className = "note-btn";
+        nb.type = "button";
+        nb.title = "ดูโน้ต";
+        nb.setAttribute("aria-label", "ดูโน้ต");
+        nb.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+        const small = document.createElement("small");
+        small.className = "song-note";
+        small.textContent = it.note;
+        nb.onclick = (e) => {
+          e.stopPropagation();
+          small.classList.toggle("open");
+        };
+        line.appendChild(nb);
+        nm.appendChild(line);
+        nm.appendChild(small);
+      } else {
+        nm.appendChild(line);
+      }
+
+      const ic = document.createElement("span");
+      ic.className = "ic";
+      for (const s of it.st) {
+        const badge = document.createElement("i");
+        badge.className = `gi gi-${s}`;
+        badge.setAttribute("role", "img");
+        badge.setAttribute("aria-label", s);
+        badge.title = LABEL[s];
+        badge.innerHTML = ICON_HTML[s] || "";
+        ic.appendChild(badge);
+      }
+
+      if (!it.interlude && (it.st.includes("ok") || it.st.includes("pause"))) {
+        const playLink = document.createElement("a");
+        playLink.className = "hc-play-btn";
+        playLink.href = `./live.html?song=${encodeURIComponent(it.name)}`;
+        playLink.title = `เปิดเล่น “${it.name}” ใน HC Live`;
+        playLink.setAttribute("aria-label", `เปิดเล่น ${it.name} ใน HC Live`);
+        playLink.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4a.8.8 0 0 0 1.22.68l8.36-5.2a.8.8 0 0 0 0-1.36L5.22 2.12A.8.8 0 0 0 4 2.8z"/></svg>`;
+        playLink.addEventListener("click", (e) => e.stopPropagation());
+        ic.appendChild(playLink);
+      }
+
+      row.appendChild(num);
+      row.appendChild(nm);
+      row.appendChild(ic);
+      return row;
+    }
+
     function render() {
       setlistEl.innerHTML = "";
       let visibleTotal = 0;
@@ -1587,470 +1767,30 @@
         const body = document.createElement("div");
         body.className = hasTitle ? "sec-body" : "sec-solo-body";
 
-        for (const it of filtered) {
-          const row = document.createElement("div");
-          row.className = "r" + (it.interlude ? " is-interlude" : "");
-
-          const num = document.createElement("span");
-          num.className = "n";
-          num.textContent = it.n;
-
-          const nm = document.createElement("span");
-          nm.className = "nm";
-
-          const line = document.createElement("div");
-          line.className = "nm-line";
-
-          const btn = document.createElement("button");
-          btn.className = "song-btn";
-          btn.type = "button";
-          btn.dataset.n = it.n;
-          btn.textContent = it.name;
-          btn.onclick = () => openChord(it);
-          line.appendChild(btn);
-
-          if (it.note) {
-            const nb = document.createElement("button");
-            nb.className = "note-btn";
-            nb.type = "button";
-            nb.title = "ดูโน้ต";
-            nb.setAttribute("aria-label", "ดูโน้ต");
-            nb.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
-            const small = document.createElement("small");
-            small.className = "song-note";
-            small.textContent = it.note;
-            nb.onclick = (e) => {
-              e.stopPropagation();
-              small.classList.toggle("open");
-            };
-            line.appendChild(nb);
-            nm.appendChild(line);
-            nm.appendChild(small);
+        const groups = groupMedleyItems(filtered);
+        for (const g of groups) {
+          if (g.type === "single") {
+            body.appendChild(buildSongRow(g.item));
           } else {
-            nm.appendChild(line);
-          }
+            const card = document.createElement("div");
+            card.className = "medley-card";
 
-          const ic = document.createElement("span");
-          ic.className = "ic";
-          for (const s of it.st) {
-            const badge = document.createElement("i");
-            badge.className = `gi gi-${s}`;
-            badge.setAttribute("role", "img");
-            badge.setAttribute("aria-label", s);
-            badge.title = LABEL[s];
-            badge.innerHTML = ICON_HTML[s] || "";
-            ic.appendChild(badge);
+            const rowsWrap = document.createElement("div");
+            rowsWrap.className = "medley-card-rows";
+            for (const it of g.items) {
+              rowsWrap.appendChild(buildSongRow(it));
+            }
+            card.appendChild(rowsWrap);
+            body.appendChild(card);
           }
-
-          if (!it.interlude && (it.st.includes("ok") || it.st.includes("pause"))) {
-            const playLink = document.createElement("a");
-            playLink.className = "hc-play-btn";
-            playLink.href = `./live.html?song=${encodeURIComponent(it.name)}`;
-            playLink.title = `เปิดเล่น “${it.name}” ใน HC Live`;
-            playLink.setAttribute("aria-label", `เปิดเล่น ${it.name} ใน HC Live`);
-            playLink.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4a.8.8 0 0 0 1.22.68l8.36-5.2a.8.8 0 0 0 0-1.36L5.22 2.12A.8.8 0 0 0 4 2.8z"/></svg>`;
-            playLink.addEventListener("click", (e) => e.stopPropagation());
-            ic.appendChild(playLink);
-          }
-
-          if (!it.interlude) row.appendChild(num);
-          row.appendChild(nm);
-          row.appendChild(ic);
-          body.appendChild(row);
         }
 
         det.appendChild(body);
         setlistEl.appendChild(det);
       }
 
-      emptyMsg.classList.toggle("show", visibleTotal === 0);
+      emptyMsg.style.display = visibleTotal === 0 ? "block" : "none";
     }
-
-    // === Live Google Drive Chord Viewer (mirrors HC Live Beta 17) ===
-    const GDRIVE_API_KEY = 'AIzaSyDqijAziV2uNhIgI17A7R6cibJiIBu3ABc';
-    const GDRIVE_PROXY_URL = 'https://hc-live-drive.hornchill.workers.dev';
-    const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
-    const CHORD_INDEX_KEY = 'dragon_chords_index_v2';
-    const CHORD_DB_NAME = 'dragon_chords_db';
-    const CHORD_STORE_NAME = 'chords';
-
-    let chordFiles = [];
-    let chordFilesLoaded = false;
-    let activeChordObjUrl = null;
-    let currentSongItem = null;
-    let chordSyncEpoch = 0;
-    let chordZoom = 1;
-    let chordDbPromise = null;
-    let chordSyncRunning = false;
-
-    const dlg = document.getElementById("d");
-    const dt = document.getElementById("dt");
-    const db = document.getElementById("db");
-    const zp = document.getElementById("zp");
-
-    function openChordDB() {
-      if (chordDbPromise) return chordDbPromise;
-      chordDbPromise = new Promise((resolve) => {
-        if (!('indexedDB' in window)) return resolve(null);
-        try {
-          const req = indexedDB.open(CHORD_DB_NAME, 1);
-          req.onupgradeneeded = () => {
-            const idb = req.result;
-            if (!idb.objectStoreNames.contains(CHORD_STORE_NAME)) {
-              idb.createObjectStore(CHORD_STORE_NAME, { keyPath: 'id' });
-            }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => resolve(null);
-        } catch {
-          resolve(null);
-        }
-      });
-      return chordDbPromise;
-    }
-
-    async function idbGetChord(id) {
-      const idb = await openChordDB();
-      if (!idb) return null;
-      return new Promise((resolve) => {
-        try {
-          const tx = idb.transaction(CHORD_STORE_NAME, 'readonly');
-          const req = tx.objectStore(CHORD_STORE_NAME).get(id);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => resolve(null);
-        } catch { resolve(null); }
-      });
-    }
-
-    async function idbPutChord(record) {
-      const idb = await openChordDB();
-      if (!idb) return false;
-      return new Promise((resolve) => {
-        try {
-          const tx = idb.transaction(CHORD_STORE_NAME, 'readwrite');
-          tx.objectStore(CHORD_STORE_NAME).put(record);
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-        } catch { resolve(false); }
-      });
-    }
-
-    async function idbDeleteChord(id) {
-      const idb = await openChordDB();
-      if (!idb) return;
-      return new Promise((resolve) => {
-        try {
-          const tx = idb.transaction(CHORD_STORE_NAME, 'readwrite');
-          tx.objectStore(CHORD_STORE_NAME).delete(id);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => resolve();
-        } catch { resolve(); }
-      });
-    }
-
-    async function idbGetAllMeta() {
-      const idb = await openChordDB();
-      if (!idb) return new Map();
-      return new Promise((resolve) => {
-        const meta = new Map();
-        try {
-          const tx = idb.transaction(CHORD_STORE_NAME, 'readonly');
-          const req = tx.objectStore(CHORD_STORE_NAME).openCursor();
-          req.onsuccess = (e) => {
-            const cursor = e.target.result;
-            if (cursor) {
-              const v = cursor.value || {};
-              meta.set(cursor.key, { modifiedTime: v.modifiedTime || '', cachedAt: v.cachedAt || 0 });
-              cursor.continue();
-            } else {
-              resolve(meta);
-            }
-          };
-          req.onerror = () => resolve(meta);
-        } catch { resolve(meta); }
-      });
-    }
-
-    function revokeActiveChordUrl() {
-      if (activeChordObjUrl) {
-        try { URL.revokeObjectURL(activeChordObjUrl); } catch {}
-        activeChordObjUrl = null;
-      }
-    }
-
-    function setSyncStatus() {}
-
-    function normalizeChordText(str) {
-      return String(str || '')
-        .replace(/\.(png|jpe?g|webp|gif)$/i, '')
-        .replace(/^\d+(?:\.\d+)?\.?\s+/, '')
-        .replace(/\s*\(\s*\d+(?:\.\d+)?\s*bpm\s*\)\s*/gi, '')
-        .replace(/\s*\(ซ้ำ\)\s*/g, '')
-        .replace(/\s*\(เพลงใหม่คอนเสิร์ต\)\s*/g, '')
-        .toLowerCase()
-        .replace(/[\s\-_.'’"“”!?.,:;()\[\]]+/g, '')
-        .trim();
-    }
-
-    function loadCachedChordIndex() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(CHORD_INDEX_KEY) || localStorage.getItem('dragon_chords_index_v1') || '[]');
-        if (Array.isArray(arr) && arr.length) {
-          chordFiles = arr;
-          chordFilesLoaded = true;
-        }
-      } catch {}
-    }
-
-    async function fetchChordFilesFromDrive(force = false) {
-      if (!force && chordFilesLoaded && chordFiles.length) return chordFiles;
-      const q = `'${GDRIVE_CHORDS_FOLDER_ID}' in parents and mimeType contains 'image/' and trashed = false`;
-      let raw = [];
-      let pageToken = '';
-      do {
-        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,mimeType,modifiedTime)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
-        const res = await fetch(url, { referrerPolicy: 'strict-origin-when-cross-origin' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        raw = raw.concat(data.files || []);
-        pageToken = data.nextPageToken || '';
-      } while (pageToken);
-
-      chordFiles = raw
-        .filter(f => f && f.id && f.name && !/\(ซ้ำ\)/.test(String(f.name)))
-        .map(f => ({
-          id: f.id,
-          name: f.name,
-          mimeType: f.mimeType || 'image/png',
-          modifiedTime: f.modifiedTime || '',
-          norm: normalizeChordText(f.name)
-        }));
-      chordFilesLoaded = true;
-      try { localStorage.setItem(CHORD_INDEX_KEY, JSON.stringify(chordFiles)); } catch {}
-      return chordFiles;
-    }
-
-    async function fetchChordBlobAndStore(fileObj) {
-      const dlUrl = `${GDRIVE_PROXY_URL}/?id=${encodeURIComponent(fileObj.id)}`;
-      const res = await fetch(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const ct = String(res.headers.get('content-type') || '').toLowerCase();
-      if (ct.includes('text/html') || ct.includes('application/json')) throw new Error('Proxy ตอบกลับไม่ใช่รูปภาพ');
-      const blob = await res.blob();
-      await idbPutChord({
-        id: fileObj.id,
-        blob,
-        name: fileObj.name,
-        modifiedTime: fileObj.modifiedTime || '',
-        cachedAt: Date.now()
-      });
-      return blob;
-    }
-
-    async function precacheAllChords(forceCheck = false) {
-      if (chordSyncRunning) return;
-      chordSyncRunning = true;
-      try {
-        const existing = await idbGetAllMeta();
-        if (navigator.onLine === false) {
-          setSyncStatus(
-            existing.size > 0 ? `โหมดออฟไลน์ • คอร์ดในเครื่อง ${existing.size} ไฟล์` : 'โหมดออฟไลน์ • ยังไม่มีคอร์ดในเครื่อง',
-            existing.size > 0 ? 'ready' : ''
-          );
-          return;
-        }
-
-        setSyncStatus('กำลังเช็กรายการคอร์ดจาก Drive...', 'syncing');
-        const files = await fetchChordFilesFromDrive(true);
-        const validIds = new Set(files.map(f => f.id));
-
-        for (const oldId of existing.keys()) {
-          if (!validIds.has(oldId)) await idbDeleteChord(oldId);
-        }
-
-        const queue = files.filter(f => {
-          if (forceCheck) {
-            const rec = existing.get(f.id);
-            return !rec || (f.modifiedTime && rec.modifiedTime !== f.modifiedTime);
-          }
-          const rec = existing.get(f.id);
-          return !rec || (f.modifiedTime && rec.modifiedTime && rec.modifiedTime !== f.modifiedTime);
-        });
-
-        const total = files.length;
-        let done = total - queue.length;
-
-        if (queue.length === 0) {
-          setSyncStatus(`คอร์ดในเครื่อง ${total}/${total} • พร้อมเปิดทันที`, 'ready');
-          return;
-        }
-
-        setSyncStatus(`กำลังเก็บคอร์ดลงเครื่อง ${done}/${total}...`, 'syncing');
-        const CONCURRENCY = 4;
-        let cursor = 0;
-
-        async function worker() {
-          while (cursor < queue.length) {
-            const idx = cursor++;
-            const f = queue[idx];
-            try {
-              await fetchChordBlobAndStore(f);
-              done++;
-            } catch {}
-            setSyncStatus(`กำลังเก็บคอร์ดลงเครื่อง ${done}/${total}...`, 'syncing');
-          }
-        }
-
-        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker));
-        setSyncStatus(`คอร์ดในเครื่อง ${done}/${total} • พร้อมเปิดทันที`, done === total ? 'ready' : '');
-      } catch {
-        const existing = await idbGetAllMeta();
-        setSyncStatus(
-          existing.size > 0 ? `คอร์ดในเครื่อง ${existing.size} ไฟล์ • แตะเพื่อซิงก์` : 'แตะเพื่อโหลดคอร์ดเก็บลงเครื่อง',
-          existing.size > 0 ? 'ready' : ''
-        );
-      } finally {
-        chordSyncRunning = false;
-      }
-    }
-
-    function findBestChordForSong(songName) {
-      const target = normalizeChordText(songName);
-      if (!target) return null;
-      let hit = chordFiles.find(f => (f.norm || normalizeChordText(f.name)) === target);
-      if (hit) return hit;
-      const candidates = chordFiles
-        .map(f => ({ f, n: f.norm || normalizeChordText(f.name) }))
-        .filter(x => x.n && (target.includes(x.n) || x.n.includes(target)))
-        .sort((a, b) => b.n.length - a.n.length);
-      return candidates.length ? candidates[0].f : null;
-    }
-
-    function applyZoom() {
-      zp.textContent = `${Math.round(chordZoom * 100)}%`;
-      const img = db.querySelector('.chord-img');
-      if (!img) return;
-      const baseW = Math.max(220, db.clientWidth - 20);
-      img.style.width = `${Math.round(baseW * chordZoom)}px`;
-      img.style.maxWidth = 'none';
-    }
-
-    function renderDlgMessage(title, text, showSpinner = false, showRetry = false) {
-      db.classList.remove('is-image');
-      db.innerHTML = `<div class="chord-placeholder">${showSpinner ? '<div class="spinner"></div>' : ''}<strong>${title}</strong><span>${text}</span>${showRetry ? '<div><button class="retry-btn" id="btnRetryChord" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg><span>ลองดึงจาก Drive ใหม่</span></button></div>' : ''}</div>`;
-      if (showRetry) {
-        document.getElementById('btnRetryChord').onclick = () => { if (currentSongItem) openChord(currentSongItem, true); };
-      }
-    }
-
-    function showChordBlob(blob, songName) {
-      revokeActiveChordUrl();
-      activeChordObjUrl = URL.createObjectURL(blob);
-      db.classList.add('is-image');
-      db.innerHTML = `<div class="chord-stage"><img class="chord-img" src="${activeChordObjUrl}" alt="${songName}" /></div>`;
-      const img = db.querySelector('.chord-img');
-      img.onload = () => applyZoom();
-      applyZoom();
-    }
-
-    async function openChord(it, forceRefresh = false) {
-      const myEpoch = ++chordSyncEpoch;
-      currentSongItem = it;
-      dt.textContent = it.interlude ? it.name : `${it.n}. ${it.name}`;
-      revokeActiveChordUrl();
-      db.classList.remove('is-image');
-      db.innerHTML = '';
-      if (!dlg.open && typeof dlg.showModal === "function") dlg.showModal();
-      chordZoom = 1;
-      zp.textContent = '100%';
-
-      if (it.interlude) {
-        renderDlgMessage('Interlude', 'ช่วงเปิดโชว์ ไม่มีแผ่นคอร์ดในโฟลเดอร์คอร์ดครับ');
-        return;
-      }
-
-      try {
-        let match = !forceRefresh && chordFilesLoaded ? findBestChordForSong(it.name) : null;
-
-        // Fast path: check IndexedDB first (zero spinner, instant open)
-        if (match && !forceRefresh) {
-          const cached = await idbGetChord(match.id);
-          if (myEpoch !== chordSyncEpoch) return;
-          if (cached && cached.blob) {
-            showChordBlob(cached.blob, it.name);
-            return;
-          }
-        }
-
-        renderDlgMessage('กำลังโหลดคอร์ด...', `ค้นหาไฟล์ “${it.name}” จาก Google Drive`, true, false);
-        if (!match || forceRefresh) {
-          await fetchChordFilesFromDrive(forceRefresh || !match);
-          if (myEpoch !== chordSyncEpoch) return;
-          match = findBestChordForSong(it.name);
-        }
-
-        if (!match) {
-          renderDlgMessage('ยังไม่พบไฟล์คอร์ดบน Drive', `ไม่พบไฟล์รูปภาพที่ตรงกับ “${it.name}” ในโฟลเดอร์ คอร์ด dragon & the sun`, false, true);
-          return;
-        }
-
-        if (!forceRefresh) {
-          const cached = await idbGetChord(match.id);
-          if (myEpoch !== chordSyncEpoch) return;
-          if (cached && cached.blob) {
-            showChordBlob(cached.blob, it.name);
-            return;
-          }
-        }
-
-        const blob = await fetchChordBlobAndStore(match);
-        if (myEpoch !== chordSyncEpoch) return;
-        showChordBlob(blob, it.name);
-      } catch (err) {
-        if (myEpoch !== chordSyncEpoch) return;
-        renderDlgMessage('โหลดคอร์ดไม่สำเร็จ', `เชื่อมต่อ Google Drive ไม่ได้ (${err && err.message ? err.message : 'Network error'})`, false, true);
-      }
-    }
-
-    document.getElementById("z").onclick = () => { chordZoom = Math.min(2.6, +(chordZoom + 0.2).toFixed(2)); applyZoom(); };
-    document.getElementById("x").onclick = () => { chordZoom = Math.max(0.6, +(chordZoom - 0.2).toFixed(2)); applyZoom(); };
-    const dfsBtn = document.getElementById("dfs");
-    const FS_ENTER_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
-    const FS_EXIT_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
-    function setChordFullscreen(on) {
-      dlg.classList.toggle("is-fs", on);
-      dfsBtn.classList.toggle("active-fs", on);
-      dfsBtn.innerHTML = on ? FS_EXIT_SVG : FS_ENTER_SVG;
-      const lbl = on ? "ออกจากโหมดเต็มจอ" : "ดูคอร์ดเต็มจอ";
-      dfsBtn.title = lbl;
-      dfsBtn.setAttribute("aria-label", lbl);
-      requestAnimationFrame(() => { if (dlg.open) applyZoom(); });
-    }
-    dfsBtn.onclick = () => setChordFullscreen(!dlg.classList.contains("is-fs"));
-    dlg.addEventListener("close", () => { setChordFullscreen(false); revokeActiveChordUrl(); db.classList.remove("is-image"); db.innerHTML = ""; });
-    document.getElementById("dc").onclick = () => dlg.close();
-    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-    window.addEventListener("resize", () => { if (dlg.open) applyZoom(); });
-
-    loadCachedChordIndex();
-    idbGetAllMeta().then((meta) => {
-      if (meta.size > 0 && !chordSyncRunning) {
-        setSyncStatus(`คอร์ดในเครื่อง ${meta.size} ไฟล์ • กำลังตรวจสอบ...`, 'ready');
-      }
-      setTimeout(() => precacheAllChords(false), 1200);
-    });
-
-    
-    
-
-    document.getElementById("filters").addEventListener("click", (e) => {
-      const btn = e.target.closest(".fchip");
-      if (!btn) return;
-      document.querySelectorAll(".fchip").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeFilter = btn.dataset.f;
-      render();
-    });
 
     render();
     syncSetlistFromGoogleSheet();
@@ -2243,7 +1983,7 @@
       });
     }
   
-    // === Setlist Version Switcher Wiring (v0.9.1) ===
+    // === Setlist Version Switcher Wiring (v0.9.2) ===
     (() => {
       const btnV2 = document.getElementById('btnListV2');
       const btnV1 = document.getElementById('btnListV1');
