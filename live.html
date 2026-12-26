@@ -2544,7 +2544,7 @@
       cursor: pointer;
     }
 
-    /* === iPadOS / iOS Standalone PWA Safe-Area Top Clearance (Beta 37) === */
+    /* === iPadOS / iOS Standalone PWA Safe-Area Top Clearance (Beta 38) === */
     :root {
       --safe-top: env(safe-area-inset-top, 0px);
     }
@@ -2563,7 +2563,7 @@
       padding-top: max(16px, calc(var(--safe-top) + 12px)) !important;
     }
 
-    /* === Cyan Neon Stage Accent for Mixer & Back-to-Songs (Beta 37) === */
+    /* === Cyan Neon Stage Accent for Mixer & Back-to-Songs (Beta 38) === */
     #btnMixerTop,
     #btnProjects {
       background: linear-gradient(180deg, rgba(14, 165, 233, 0.28), rgba(2, 132, 199, 0.18)) !important;
@@ -2618,7 +2618,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 37</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 38</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2732,7 +2732,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 37</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 38</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -5559,11 +5559,18 @@
           btnLobbyDragon.addEventListener('click', goBackToDragon);
         }
       }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isStandalone = window.navigator.standalone === true ||
         (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
       const btnFsEl = document.getElementById('btnFullscreen');
-      if (isStandalone && btnFsEl) {
+      // Hide ⛶ only on iOS/iPadOS standalone (Apple blocks JS Fullscreen API); keep it on Android for landscape lock!
+      if (isIOS && isStandalone && btnFsEl) {
         btnFsEl.style.display = 'none';
+      }
+      // On Android standalone/browser, unlock any inherited portrait lock from dragon so landscape works freely
+      if (!isIOS && screen.orientation) {
+        try { screen.orientation.unlock(); } catch {}
       }
     })();
 
