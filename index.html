@@ -1033,7 +1033,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8.9</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8.10</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1041,7 +1041,7 @@
       </div>
 
       <div class="quick-links">
-        <a class="qbtn primary" id="btnQuickHcLive" href="https://hc-live.hornchill.workers.dev/" target="_blank" rel="noopener">
+        <a class="qbtn primary" id="btnQuickHcLive" href="./live.html">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <rect x="4" y="10" width="3.4" height="10" rx="1.4"></rect>
             <rect x="10.3" y="4" width="3.4" height="16" rx="1.4"></rect>
@@ -1526,14 +1526,7 @@
           if (!it.interlude && (it.st.includes("ok") || it.st.includes("pause"))) {
             const playLink = document.createElement("a");
             playLink.className = "hc-play-btn";
-            const isUnifiedDragonHost = (location.hostname === 'dragon.hornchill.workers.dev');
-            playLink.href = isUnifiedDragonHost
-              ? `/live/?song=${encodeURIComponent(it.name)}`
-              : `https://hc-live.hornchill.workers.dev/?song=${encodeURIComponent(it.name)}`;
-            if (!isUnifiedDragonHost) {
-              playLink.target = "_blank";
-              playLink.rel = "noopener";
-            }
+            playLink.href = `./live.html?song=${encodeURIComponent(it.name)}`;
             playLink.title = `เปิดเล่น “${it.name}” ใน HC Live`;
             playLink.setAttribute("aria-label", `เปิดเล่น ${it.name} ใน HC Live`);
             playLink.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4a.8.8 0 0 0 1.22.68l8.36-5.2a.8.8 0 0 0 0-1.36L5.22 2.12A.8.8 0 0 0 4 2.8z"/></svg>`;
@@ -1553,18 +1546,6 @@
 
       emptyMsg.classList.toggle("show", visibleTotal === 0);
     }
-
-    // === Same-Origin Fullscreen PWA routing (dragon.hornchill.workers.dev/live/) ===
-    (() => {
-      if (location.hostname === 'dragon.hornchill.workers.dev') {
-        const qHc = document.getElementById('btnQuickHcLive');
-        if (qHc) {
-          qHc.href = '/live/';
-          qHc.removeAttribute('target');
-          qHc.removeAttribute('rel');
-        }
-      }
-    })();
 
     // === Live Google Drive Chord Viewer (mirrors HC Live Beta 17) ===
     const GDRIVE_API_KEY = 'AIzaSyDqijAziV2uNhIgI17A7R6cibJiIBu3ABc';

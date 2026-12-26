@@ -1,7 +1,8 @@
-const CACHE_NAME = 'dragon-pwa-v0.8.9';
+const CACHE_NAME = 'dragon-pwa-v0.8.10';
 const ASSETS = [
   './',
   './index.html',
+  './live.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -35,46 +36,46 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = req.url || '';
-  try {
-    const pathname = new URL(url).pathname;
-    if (pathname === '/live' || pathname.startsWith('/live/')) {
-      return;
-    }
-  } catch {}
   if (
     req.method !== 'GET' ||
     url.includes('googleapis.com') ||
     url.includes('googleusercontent.com') ||
     url.includes('drive.google.com') ||
     url.includes('docs.google.com') ||
-    url.includes('workers.dev') ||
+    url.includes('hc-live-drive.hornchill.workers.dev') ||
     url.includes('fonts.googleapis.com') ||
     url.includes('fonts.gstatic.com')
   ) {
     return;
   }
 
+  let pathname = '';
+  try { pathname = new URL(url).pathname; } catch {}
+
+  const isLiveHtml = pathname.endsWith('/live.html');
   const isHtml =
     req.mode === 'navigate' ||
     (req.headers.get('accept') || '').includes('text/html') ||
-    url.endsWith('/') ||
-    url.endsWith('/index.html');
+    pathname.endsWith('/') ||
+    pathname.endsWith('/index.html') ||
+    isLiveHtml;
 
   if (isHtml) {
     const cleanUrl = url.split('#')[0];
+    const cacheKey = isLiveHtml ? './live.html' : './index.html';
     e.respondWith(
       fetch(cleanUrl, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((c) => {
-              c.put('./index.html', copy.clone()).catch(() => {});
-              c.put('./', copy).catch(() => {});
+              c.put(cacheKey, copy.clone()).catch(() => {});
+              if (!isLiveHtml) c.put('./', copy).catch(() => {});
             }).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
+        .catch(() => caches.match(cacheKey).then((cached) => cached || (!isLiveHtml ? caches.match('./') : null)))
     );
     return;
   }
