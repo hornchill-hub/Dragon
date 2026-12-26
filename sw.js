@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dragon-pwa-v0.8.8';
+const CACHE_NAME = 'dragon-pwa-v0.8.9';
 const ASSETS = [
   './',
   './index.html',
@@ -35,6 +35,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = req.url || '';
+  try {
+    const pathname = new URL(url).pathname;
+    if (pathname === '/live' || pathname.startsWith('/live/')) {
+      return;
+    }
+  } catch {}
   if (
     req.method !== 'GET' ||
     url.includes('googleapis.com') ||
