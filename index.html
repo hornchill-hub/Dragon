@@ -1018,7 +1018,35 @@
       font-weight: 800;
       cursor: pointer;
     }
-  </style>
+  
+    /* === Setlist Version Switcher (v0.9.0 — อัพเดทลิส ครั้งที่ 2) === */
+    .list-ver-switcher {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      margin: 4px 0 10px;
+      border-radius: 10px;
+      background: rgba(14, 15, 20, 0.85);
+      border: 1px solid rgba(212, 180, 117, 0.24);
+    }
+    .list-ver-btn {
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #9a968c;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .list-ver-btn.active {
+      background: linear-gradient(180deg, rgba(212, 180, 117, 0.26), rgba(184, 148, 79, 0.16));
+      color: #f7e6bf;
+      box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.55);
+    }
+</style>
 </head>
 <body>
   <div class="wrap">
@@ -1033,11 +1061,15 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.8.15</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.0</span></div>
       </div>
 
       <div class="hero-titles">
         <h1>dragon</h1>
+        <div class="list-ver-switcher" role="tablist" aria-label="เลือกเวอร์ชันเซ็ตลิสต์">
+          <button class="list-ver-btn active" id="btnListV2" type="button" role="tab" aria-selected="true">อัพเดทลิส ครั้งที่ 2</button>
+          <button class="list-ver-btn" id="btnListV1" type="button" role="tab" aria-selected="false">ลิสต์เดิม (ครั้งที่ 1)</button>
+        </div>
       </div>
 
       <div class="quick-links">
@@ -1234,20 +1266,107 @@
       }
     ];
 
-    const SETLIST_SHEET_ID = '1cAA9zdt7-Wl3f_6OqjQCoHhVxkPGWW59WW8Ibe9vewE';
-    const SETLIST_SHEET_TAB = 'Setlist';
-    const SETLIST_CACHE_KEY = 'dragon_setlist_cache_v86';
+    const DEFAULT_SECTIONS_V2 = [
+      { title: "", items: [{ n: "INT", name: "Interlude", st: [], interlude: true }] },
+      { title: "— ลึกลับร้อนแรง —", items: [
+        { n: "1", name: "ค้างคา", st: ["pause"] },
+        { n: "2", name: "ลางสังหรณ์", st: ["pause"] },
+        { n: "3", name: "เพ้อ", st: ["pause"] },
+        { n: "4", name: "รักจริงรักปลอม", st: ["ok"] },
+        { n: "5", name: "ไฟรัก", st: ["ok"] }
+      ]},
+      { title: "— ซาบซึ้งอบอุ่น —", items: [
+        { n: "6", name: "ขอเจ็บแทน", st: ["ok"] },
+        { n: "7", name: "ถอนตัว", st: ["ok"] },
+        { n: "8.1", name: "เพลงผีเสื้อ", st: ["ok"] },
+        { n: "8.2", name: "ไออุ่นรัก", st: ["ok"] },
+        { n: "8.3", name: "รอ", st: ["ok"] },
+        { n: "8.4", name: "มือที่ไร้ไออุ่น", st: ["ok"] },
+        { n: "9", name: "จะไม่รับปาก", st: ["ok"] }
+      ]},
+      { title: "— สนุกสดใส —", items: [
+        { n: "10", name: "ยิ้มเข้าไว้", st: ["ok"] },
+        { n: "11", name: "Thai Girl", st: ["ok"] },
+        { n: "12", name: "It’s gonna be ok", st: ["ok"] },
+        { n: "13", name: "หุ่นกระป๋อง", st: ["pause"] },
+        { n: "14", name: "หยุดฝันก็ไปไม่ถึง", st: ["pause"] },
+        { n: "15.1", name: "หูเบา", st: ["pause"] },
+        { n: "15.2", name: "Love Scene", st: ["ok"] }
+      ]},
+      { title: "— ช่วงร้องเพลงคนอื่น —", items: [
+        { n: "16.1", name: "ฝากความยินดี", st: ["ok"], note: "ขาด AC GT ถ้าหาไม่ได้ ต้องอัดใหม่" },
+        { n: "16.2", name: "ปฏิเสธไม่ได้ว่ารักเธอ", st: [] },
+        { n: "16.3", name: "ขอเป็นคนของเธอ", st: ["ok"] },
+        { n: "17", name: "ใจเรายังตรงกันอยู่มั้ย", st: ["ok"] },
+        { n: "18", name: "เกิดมาแค่รักกัน", st: ["ok"] },
+        { n: "19", name: "ความทรงจำ", st: [] }
+      ]},
+      { title: "— เศร้าดิ่ง —", items: [
+        { n: "20", name: "ละครรักแท้", st: ["pause"] },
+        { n: "21", name: "เจ้าหญิงนิทรา", st: [] },
+        { n: "22", name: "กราบดิน", st: ["pause"] }
+      ]},
+      { title: "— BLACK OUT —", items: [
+        { n: "23", name: "รอฉันหรือเปล่า", st: ["ok"] },
+        { n: "24.1", name: "รับได้ทุกอย่าง", st: ["ok"] },
+        { n: "24.2", name: "ขอเช็ดน้ำตา", st: ["ok"] },
+        { n: "24.3", name: "ซบที่อกฉัน", st: ["ok"] },
+        { n: "25.1", name: "เขาชื่ออะไร", st: ["ok"] },
+        { n: "25.2", name: "รักเองช้ำเอง", st: ["pause"] },
+        { n: "26.1", name: "ไม่หนีไม่แพ้", st: ["pause"] },
+        { n: "26.2", name: "Emotion", st: [] },
+        { n: "27", name: "I Love you (เพลงใหม่คอนเสิร์ต)", st: [] }
+      ]},
+      { title: "— 🔥 BLACK PIRANYA 🔥 —", items: [
+        { n: "28", name: "หน้าด้าน", st: [] },
+        { n: "29", name: "XYZ", st: [] },
+        { n: "30.1", name: "ท้าชน", st: [] },
+        { n: "30.2", name: "สัจจะ", st: [] },
+        { n: "31", name: "ใส่ร้ายป้ายสี", st: [] }
+      ]},
+      { title: "— ช่วงท้าย —", items: [
+        { n: "32.1", name: "หนาว", st: ["ok"] },
+        { n: "32.2", name: "กอด", st: ["ok"] },
+        { n: "33", name: "แพ้ช่างมัน", st: ["pause"] },
+        { n: "34", name: "เกินคำว่ารัก", st: ["ok"] },
+        { n: "35", name: "นางฟ้าคนเดิม", st: [] },
+        { n: "36", name: "ความทรงจำครั้งสุดท้าย", st: ["ok"] }
+      ]},
+      { title: "— Encore —", items: [
+        { n: "37", name: "เธอคือนางฟ้าในใจ", st: [] },
+        { n: "38", name: "เธอจะอยู่กับฉันตลอดไป", st: ["pause"] }
+      ]}
+    ];
 
-    let SECTIONS = (() => {
+    const SETLIST_SHEET_ID = '1cAA9zdt7-Wl3f_6OqjQCoHhVxkPGWW59WW8Ibe9vewE';
+    const SETLIST_PROFILES = {
+      v2: { tab: 'Setlist', cacheKey: 'dragon_setlist_cache_v2_u2', fallback: DEFAULT_SECTIONS_V2 },
+      v1: { tab: 'Setlist (Backup เดิม)', cacheKey: 'dragon_setlist_cache_v1_orig', fallback: DEFAULT_SECTIONS }
+    };
+    const ACTIVE_VER_KEY = 'dragon_active_setlist_ver';
+    let activeListVer = (() => {
       try {
-        const raw = localStorage.getItem(SETLIST_CACHE_KEY);
+        const saved = localStorage.getItem(ACTIVE_VER_KEY);
+        if (saved === 'v1' || saved === 'v2') return saved;
+      } catch {}
+      return 'v2';
+    })();
+    let SETLIST_SHEET_TAB = SETLIST_PROFILES[activeListVer].tab;
+    let SETLIST_CACHE_KEY = SETLIST_PROFILES[activeListVer].cacheKey;
+
+    function loadSectionsForVersion(ver) {
+      const prof = SETLIST_PROFILES[ver] || SETLIST_PROFILES.v2;
+      try {
+        const raw = localStorage.getItem(prof.cacheKey);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
       } catch {}
-      return DEFAULT_SECTIONS;
-    })();
+      return prof.fallback;
+    }
+
+    let SECTIONS = loadSectionsForVersion(activeListVer);
 
     function parseSheetStatusTokens(rawStatus) {
       const s = String(rawStatus || '').trim();
@@ -2123,6 +2242,39 @@
         navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('[dragon] SW register failed:', err));
       });
     }
-  </script>
+  
+    // === Setlist Version Switcher Wiring (v0.9.0) ===
+    (() => {
+      const btnV2 = document.getElementById('btnListV2');
+      const btnV1 = document.getElementById('btnListV1');
+      function syncSwitcherUI() {
+        if (btnV2) {
+          btnV2.classList.toggle('active', activeListVer === 'v2');
+          btnV2.setAttribute('aria-selected', String(activeListVer === 'v2'));
+        }
+        if (btnV1) {
+          btnV1.classList.toggle('active', activeListVer === 'v1');
+          btnV1.setAttribute('aria-selected', String(activeListVer === 'v1'));
+        }
+      }
+      function switchSetlistVersion(ver) {
+        if (ver !== 'v1' && ver !== 'v2') return;
+        activeListVer = ver;
+        try { localStorage.setItem(ACTIVE_VER_KEY, ver); } catch {}
+        SETLIST_SHEET_TAB = SETLIST_PROFILES[ver].tab;
+        SETLIST_CACHE_KEY = SETLIST_PROFILES[ver].cacheKey;
+        SECTIONS = loadSectionsForVersion(ver);
+        syncSwitcherUI();
+        if (typeof render === 'function') render();
+        if (typeof syncSetlistFromGoogleSheet === 'function') {
+          isSyncingSheet = false;
+          syncSetlistFromGoogleSheet();
+        }
+      }
+      if (btnV2) btnV2.addEventListener('click', () => switchSetlistVersion('v2'));
+      if (btnV1) btnV1.addEventListener('click', () => switchSetlistVersion('v1'));
+      syncSwitcherUI();
+    })();
+</script>
 </body>
 </html>
