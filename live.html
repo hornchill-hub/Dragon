@@ -2543,6 +2543,25 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* === iPadOS / iOS Standalone PWA Safe-Area Top Clearance (Beta 36) === */
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+    .transport-bar,
+    body.chord-split-open .transport-bar {
+      padding-top: calc(var(--safe-top) + 6px) !important;
+    }
+    .mixer-topbar,
+    body.chord-split-open .mixer-topbar {
+      padding-top: calc(var(--safe-top) + 8px) !important;
+    }
+    .chord-topbar {
+      padding-top: calc(var(--safe-top) + 8px) !important;
+    }
+    .cloud-login-gate {
+      padding-top: max(16px, calc(var(--safe-top) + 12px)) !important;
+    }
 </style>
 </head>
 <body>
@@ -2584,7 +2603,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 35</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 36</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2698,7 +2717,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 35</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 36</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
