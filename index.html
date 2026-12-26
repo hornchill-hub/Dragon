@@ -1019,7 +1019,7 @@
       cursor: pointer;
     }
   
-    /* === Setlist Version Switcher (v0.9.0 — อัพเดทลิส ครั้งที่ 2) === */
+    /* === Setlist Version Switcher (v0.9.1 — อัพเดทลิส ครั้งที่ 2) === */
     .list-ver-switcher {
       display: inline-flex;
       gap: 4px;
@@ -1061,7 +1061,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.0</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.1</span></div>
       </div>
 
       <div class="hero-titles">
@@ -2243,7 +2243,7 @@
       });
     }
   
-    // === Setlist Version Switcher Wiring (v0.9.0) ===
+    // === Setlist Version Switcher Wiring (v0.9.1) ===
     (() => {
       const btnV2 = document.getElementById('btnListV2');
       const btnV1 = document.getElementById('btnListV1');
@@ -2265,6 +2265,7 @@
         SETLIST_CACHE_KEY = SETLIST_PROFILES[ver].cacheKey;
         SECTIONS = loadSectionsForVersion(ver);
         syncSwitcherUI();
+        if (typeof updateStats === 'function') updateStats();
         if (typeof render === 'function') render();
         if (typeof syncSetlistFromGoogleSheet === 'function') {
           isSyncingSheet = false;
