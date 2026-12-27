@@ -6149,12 +6149,20 @@
     }
 
 
-    /* === Deep Link from dragon (?song=) === */
+    /* === Deep Link from dragon (?song=&folderId=) === */
+    let pendingDeepLinkFolderId = (() => {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        return (sp.get('folderId') || '').trim() || null;
+      } catch {
+        return null;
+      }
+    })();
     let pendingDeepLinkSong = (() => {
       try {
         const sp = new URLSearchParams(window.location.search || '');
         const s = (sp.get('song') || '').trim();
-        if (s) document.body.classList.add('deeplink-loading');
+        if (s || pendingDeepLinkFolderId) document.body.classList.add('deeplink-loading');
         return s || null;
       } catch {
         return null;
@@ -6186,18 +6194,22 @@
     }
 
     function tryHandleDeepLinkSong() {
-      if (!pendingDeepLinkSong || !gdriveDragonLoaded || gdriveBusy) return;
+      if ((!pendingDeepLinkSong && !pendingDeepLinkFolderId) || !gdriveDragonLoaded || gdriveBusy) return;
       const reqSong = pendingDeepLinkSong;
+      const reqFolderId = pendingDeepLinkFolderId;
       pendingDeepLinkSong = null;
+      pendingDeepLinkFolderId = null;
       try {
         const url = new URL(window.location.href);
-        if (url.searchParams.has('song')) {
-          url.searchParams.delete('song');
-          window.history.replaceState({}, '', url.pathname + url.search + url.hash);
-        }
+        let changed = false;
+        if (url.searchParams.has('song')) { url.searchParams.delete('song'); changed = true; }
+        if (url.searchParams.has('folderId')) { url.searchParams.delete('folderId'); changed = true; }
+        if (changed) window.history.replaceState({}, '', url.pathname + url.search + url.hash);
       } catch {}
 
-      const folder = findDragonFolderByQuery(reqSong);
+      const folder = (reqFolderId && Array.isArray(gdriveDragonFolders)
+        ? gdriveDragonFolders.find(f => f.id === reqFolderId)
+        : null) || (reqSong ? findDragonFolderByQuery(reqSong) : null);
       if (folder) {
         setGdriveStatus(`กำลังเปิดเพลง “${folder.cleanName || folder.rawTitle}” จาก dragon...`);
         const safeBtn = document.createElement('button'); safeBtn.dataset.label = 'เล่น';

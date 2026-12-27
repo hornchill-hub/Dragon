@@ -1019,7 +1019,7 @@
       cursor: pointer;
     }
   
-    /* === Setlist Version Switcher (v0.9.4 — อัพเดทลิส ครั้งที่ 2) === */
+    /* === Setlist Version Switcher (v0.9.5 — อัพเดทลิส ครั้งที่ 2) === */
     .list-ver-switcher {
       display: inline-flex;
       gap: 4px;
@@ -1047,7 +1047,7 @@
       box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.55);
     }
 
-    /* === Medley Group Card (v0.9.4) === */
+    /* === Medley Group Card (v0.9.5) === */
     .medley-card {
       position: relative;
       margin: 6px 0;
@@ -1107,6 +1107,24 @@
       border-color: rgba(176, 134, 62, 0.40);
       color: #8c631c;
     }
+    .medley-card.has-shared-play {
+      display: flex;
+      align-items: stretch;
+    }
+    .medley-card.has-shared-play .medley-card-rows {
+      flex: 1;
+      min-width: 0;
+    }
+    .medley-card.has-shared-play .r {
+      padding-right: 8px !important;
+    }
+    .medley-play-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px 0 0;
+      flex-shrink: 0;
+    }
 
   </style>
 </head>
@@ -1123,7 +1141,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.4</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.5</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1672,7 +1690,48 @@
       return groups;
     }
 
-    function buildSongRow(it) {
+    const MEDLEY_LIVE_PACKS = [
+      {
+        songs: ["หูเบา", "Love Scene"],
+        folderId: "1dtF8VoyuFCLGResQ6sO_AuinR-Bmko2I",
+        query: "หูเบา + LoveScene",
+        label: "เมดเลย์ หูเบา + Love Scene"
+      }
+    ];
+
+    function normPackTitle(s) {
+      return String(s || "").toLowerCase().replace(/\s+/g, "").trim();
+    }
+
+    function findMedleyLivePack(items) {
+      if (!Array.isArray(items) || items.length < 2) return null;
+      const names = new Set(items.map(it => normPackTitle(it.name)));
+      for (const pack of MEDLEY_LIVE_PACKS) {
+        if (pack.songs.every(s => names.has(normPackTitle(s)))) return pack;
+      }
+      return null;
+    }
+
+    function findSingleSongMedleyPack(songName) {
+      const k = normPackTitle(songName);
+      for (const pack of MEDLEY_LIVE_PACKS) {
+        if (pack.songs.some(s => normPackTitle(s) === k)) return pack;
+      }
+      return null;
+    }
+
+    function createHcPlayBtn(href, label) {
+      const playLink = document.createElement("a");
+      playLink.className = "hc-play-btn";
+      playLink.href = href;
+      playLink.title = `เปิดเล่น “${label}” ใน HC Live`;
+      playLink.setAttribute("aria-label", `เปิดเล่น ${label} ใน HC Live`);
+      playLink.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4a.8.8 0 0 0 1.22.68l8.36-5.2a.8.8 0 0 0 0-1.36L5.22 2.12A.8.8 0 0 0 4 2.8z"/></svg>`;
+      playLink.addEventListener("click", (e) => e.stopPropagation());
+      return playLink;
+    }
+
+    function buildSongRow(it, opts = {}) {
       const row = document.createElement("div");
       row.className = "r" + (it.interlude ? " is-interlude" : "");
 
@@ -1727,15 +1786,13 @@
         ic.appendChild(badge);
       }
 
-      if (!it.interlude && (it.st.includes("ok") || it.st.includes("pause"))) {
-        const playLink = document.createElement("a");
-        playLink.className = "hc-play-btn";
-        playLink.href = `./live.html?song=${encodeURIComponent(it.name)}`;
-        playLink.title = `เปิดเล่น “${it.name}” ใน HC Live`;
-        playLink.setAttribute("aria-label", `เปิดเล่น ${it.name} ใน HC Live`);
-        playLink.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4a.8.8 0 0 0 1.22.68l8.36-5.2a.8.8 0 0 0 0-1.36L5.22 2.12A.8.8 0 0 0 4 2.8z"/></svg>`;
-        playLink.addEventListener("click", (e) => e.stopPropagation());
-        ic.appendChild(playLink);
+      if (!opts.hidePlayBtn && !it.interlude && (it.st.includes("ok") || it.st.includes("pause"))) {
+        const singlePack = findSingleSongMedleyPack(it.name);
+        const href = singlePack
+          ? `./live.html?song=${encodeURIComponent(singlePack.query)}&folderId=${encodeURIComponent(singlePack.folderId)}`
+          : `./live.html?song=${encodeURIComponent(it.name)}`;
+        const label = singlePack ? singlePack.label : it.name;
+        ic.appendChild(createHcPlayBtn(href, label));
       }
 
       if (!it.interlude) row.appendChild(num);
@@ -1779,14 +1836,22 @@
             body.appendChild(buildSongRow(g.item));
           } else {
             const card = document.createElement("div");
-            card.className = "medley-card";
+            const sharedPack = findMedleyLivePack(g.items);
+            card.className = sharedPack ? "medley-card has-shared-play" : "medley-card";
 
             const rowsWrap = document.createElement("div");
             rowsWrap.className = "medley-card-rows";
             for (const it of g.items) {
-              rowsWrap.appendChild(buildSongRow(it));
+              rowsWrap.appendChild(buildSongRow(it, { hidePlayBtn: Boolean(sharedPack) }));
             }
             card.appendChild(rowsWrap);
+            if (sharedPack) {
+              const playCol = document.createElement("div");
+              playCol.className = "medley-play-col";
+              const href = `./live.html?song=${encodeURIComponent(sharedPack.query)}&folderId=${encodeURIComponent(sharedPack.folderId)}`;
+              playCol.appendChild(createHcPlayBtn(href, sharedPack.label));
+              card.appendChild(playCol);
+            }
             body.appendChild(card);
           }
         }
@@ -2359,7 +2424,7 @@
       });
     }
   
-    // === Setlist Version Switcher Wiring (v0.9.4) ===
+    // === Setlist Version Switcher Wiring (v0.9.5) ===
     (() => {
       const btnV2 = document.getElementById('btnListV2');
       const btnV1 = document.getElementById('btnListV1');
