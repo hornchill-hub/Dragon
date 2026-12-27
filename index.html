@@ -1141,7 +1141,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.6</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.8</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1368,7 +1368,7 @@
         { n: "10", name: "ยิ้มเข้าไว้", st: ["ok"] },
         { n: "11", name: "Thai Girl", st: ["ok"] },
         { n: "12", name: "It’s gonna be ok", st: ["ok"] },
-        { n: "13", name: "หุ่นกระป๋อง", st: ["pause"] },
+        { n: "13", name: "หุ่นกระป๋อง", st: ["ok"] },
         { n: "14", name: "หยุดฝันก็ไปไม่ถึง", st: ["pause"] },
         { n: "15.1", name: "หูเบา", st: ["pause"] },
         { n: "15.2", name: "Love Scene", st: ["ok"] }
@@ -1394,7 +1394,7 @@
         { n: "25.1", name: "เขาชื่ออะไร", st: ["ok"] },
         { n: "25.2", name: "รักเองช้ำเอง", st: ["pause"] },
         { n: "26.1", name: "ไม่หนีไม่แพ้", st: ["pause"] },
-        { n: "26.2", name: "Emotion", st: [] },
+        { n: "26.2", name: "Emotion", st: ["pause"] },
         { n: "27", name: "I Love you (เพลงใหม่คอนเสิร์ต)", st: [] }
       ]},
       { title: "— 🔥 BLACK PIRANYA 🔥 —", items: [
@@ -1979,7 +1979,7 @@
       return String(str || '')
         .replace(/\.(png|jpe?g|webp|gif)$/i, '')
         .replace(/^\d+(?:\.\d+)?\.?\s+/, '')
-        .replace(/\s*\(\s*\d+(?:\.\d+)?\s*bpm\s*\)\s*/gi, '')
+        .replace(/\s*\(\s*\d+(?:\.\d+)?(?:\s*[-–—]\s*\d+(?:\.\d+)?)?\s*bpm\s*\)\s*/gi, '')
         .replace(/\s*\(ซ้ำ\)\s*/g, '')
         .replace(/\s*\(เพลงใหม่คอนเสิร์ต\)\s*/g, '')
         .toLowerCase()
@@ -2099,12 +2099,26 @@
     function findBestChordForSong(songName) {
       const target = normalizeChordText(songName);
       if (!target) return null;
-      let hit = chordFiles.find(f => (f.norm || normalizeChordText(f.name)) === target);
-      if (hit) return hit;
+      const isDup = (f) => /\(\s*ซ้ำ\s*\)/.test(String(f && f.name || ''));
+      const exactHits = chordFiles.filter(f => (f.norm || normalizeChordText(f.name)) === target);
+      if (exactHits.length) {
+        exactHits.sort((a, b) => Number(isDup(a)) - Number(isDup(b)));
+        return exactHits[0];
+      }
       const candidates = chordFiles
-        .map(f => ({ f, n: f.norm || normalizeChordText(f.name) }))
-        .filter(x => x.n && (target.includes(x.n) || x.n.includes(target)))
-        .sort((a, b) => b.n.length - a.n.length);
+        .map(f => ({ f, n: f.norm || normalizeChordText(f.name), dup: isDup(f) }))
+        .filter(x => {
+          if (!x.n || x.n.length < 4) return false;
+          // Allow shortened chord filename inside song title (e.g. เช็ดน้ำตา -> ขอเช็ดน้ำตา)
+          if (target.includes(x.n) && (x.n.length / target.length) >= 0.6) return true;
+          // Only allow song title inside slightly longer filename (e.g. tiny suffix), never a different song
+          if (x.n.includes(target) && (target.length / x.n.length) >= 0.8) return true;
+          return false;
+        })
+        .sort((a, b) => {
+          if (a.dup !== b.dup) return Number(a.dup) - Number(b.dup);
+          return Math.abs(a.n.length - target.length) - Math.abs(b.n.length - target.length);
+        });
       return candidates.length ? candidates[0].f : null;
     }
 
