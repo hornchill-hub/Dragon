@@ -5943,11 +5943,11 @@
       const numMatch = title.match(/^(\d+)(?:\.(\d+))?\.?\s*/);
       const major = numMatch ? Number(numMatch[1]) : 9999;
       const minor = (numMatch && numMatch[2]) ? Number(numMatch[2]) : 0;
-      const bpmMatch = title.match(/\(\s*(\d+(?:\.\d+)?)\s*bpm\s*\)/i);
+      const bpmMatch = title.match(/\(\s*(\d+(?:\.\d+)?)(?:\s*[-–]\s*\d+(?:\.\d+)?)?\s*bpm\s*\)/i);
       const bpm = bpmMatch ? Math.round(Number(bpmMatch[1])) : null;
       const cleanName = title
         .replace(/^\d+(?:\.\d+)?\.?\s*/, '')
-        .replace(/\s*\(\s*\d+(?:\.\d+)?\s*bpm\s*\)\s*/gi, '')
+        .replace(/\s*\(\s*\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?\s*bpm\s*\)\s*/gi, '')
         .trim() || title;
       return { rawTitle: title, cleanName, bpm, major, minor };
     }
@@ -6189,7 +6189,7 @@
       const candidates = gdriveDragonFolders
         .map(f => ({ f, n: canonicalSongKey(f.cleanName || f.cleanTitle || f.rawTitle || f.name) }))
         .filter(x => x.n && (target.includes(x.n) || x.n.includes(target)))
-        .sort((a, b) => b.n.length - a.n.length);
+        .sort((a, b) => Math.abs(a.n.length - target.length) - Math.abs(b.n.length - target.length));
       return candidates.length ? candidates[0].f : null;
     }
 
@@ -6954,7 +6954,7 @@
       return String(str || '')
         .replace(/\.(png|jpe?g|webp|gif)$/i, '')
         .replace(/^\d+(?:\.\d+)?\.?\s+/, '')
-        .replace(/\s*\(\s*\d+(?:\.\d+)?\s*bpm\s*\)\s*/gi, '')
+        .replace(/\s*\(\s*\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?\s*bpm\s*\)\s*/gi, '')
         .replace(/\s*\(ซ้ำ\)\s*/g, '')
         .toLowerCase()
         .replace(/[\s\-_.'’"“”!?.,:;()\[\]]+/g, '')
