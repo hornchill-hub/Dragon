@@ -6218,12 +6218,13 @@
         });
       } else {
         document.body.classList.remove('deeplink-loading');
+        const fallbackLabel = reqSong || '';
         if (typeof lobbySongSearchEl !== 'undefined' && lobbySongSearchEl) {
-          lobbySongSearchEl.value = reqSong;
-          renderDragonFolderList(reqSong);
+          lobbySongSearchEl.value = fallbackLabel;
+          renderDragonFolderList(fallbackLabel);
         }
         if (typeof showToast === 'function') {
-          showToast(`ยังไม่พบเพลง “${reqSong}” ในคลัง HC Live`);
+          showToast(`ยังไม่พบเพลง “${fallbackLabel || 'ที่เลือก'}” ในคลัง HC Live`);
         }
       }
     }
@@ -6259,6 +6260,9 @@
         }
       } catch (err) {
         gdriveDragonLoaded = false;
+        document.body.classList.remove('deeplink-loading');
+        pendingDeepLinkSong = null;
+        pendingDeepLinkFolderId = null;
         const detail = err && err.message ? ` (${err.message})` : '';
         setGdriveStatus(`โหลดรายชื่อเพลงไม่สำเร็จ${detail} — เช็กการแชร์โฟลเดอร์สาธารณะ / รีเฟรชอีกครั้ง`, true);
       }

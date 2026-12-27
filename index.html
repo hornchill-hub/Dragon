@@ -1019,7 +1019,7 @@
       cursor: pointer;
     }
   
-    /* === Setlist Version Switcher (v0.9.5 — อัพเดทลิส ครั้งที่ 2) === */
+    /* === Setlist Version Switcher (v0.9.6 — อัพเดทลิส ครั้งที่ 2) === */
     .list-ver-switcher {
       display: inline-flex;
       gap: 4px;
@@ -1047,7 +1047,7 @@
       box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.55);
     }
 
-    /* === Medley Group Card (v0.9.5) === */
+    /* === Medley Group Card (v0.9.6) === */
     .medley-card {
       position: relative;
       margin: 6px 0;
@@ -1141,7 +1141,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.5</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.6</span></div>
       </div>
 
       <div class="hero-titles">
@@ -2274,7 +2274,7 @@
         {
           getEl: () => {
             const row = document.querySelector('.song-btn[data-n="1"]')?.closest('.r');
-            return row ? row.querySelector('.hc-play-btn') : document.querySelector('.hc-play-btn');
+            return (row && (row.querySelector('.hc-play-btn') || row.closest('.medley-card')?.querySelector('.hc-play-btn'))) || document.querySelector('.hc-play-btn');
           },
           pad: 5,
           radius: 11,
@@ -2424,7 +2424,7 @@
       });
     }
   
-    // === Setlist Version Switcher Wiring (v0.9.5) ===
+    // === Setlist Version Switcher Wiring (v0.9.6) ===
     (() => {
       const btnV2 = document.getElementById('btnListV2');
       const btnV1 = document.getElementById('btnListV1');
