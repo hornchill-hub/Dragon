@@ -1141,7 +1141,7 @@
           </div>
           <div class="kicker">Dragon &amp; The Sun 2027</div>
         </div>
-        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.10</span></div>
+        <div class="ver-wrap"><button class="sync-pill" id="btnSyncSheet" type="button" title="แตะเพื่อซิงก์เซ็ตลิสต์ล่าสุดจาก Google Sheets">↻ ซิงก์...</button><button class="help-pill" id="btnHelpGuide" type="button" title="วิธีใช้งาน" aria-label="วิธีใช้งาน">?</button><span class="ver-pill">v0.9.11</span></div>
       </div>
 
       <div class="hero-titles">
@@ -1369,7 +1369,7 @@
         { n: "11", name: "Thai Girl", st: ["ok"] },
         { n: "12", name: "It’s gonna be ok", st: ["ok"] },
         { n: "13", name: "หุ่นกระป๋อง", st: ["ok"] },
-        { n: "14", name: "หยุดฝันก็ไปไม่ถึง", st: ["pause"] },
+        { n: "14", name: "หยุดฝันก็ไปไม่ถึง", st: ["ok"] },
         { n: "15.1", name: "หูเบา", st: ["pause"] },
         { n: "15.2", name: "Love Scene", st: ["ok"] }
       ]},
@@ -2059,16 +2059,9 @@
         }
 
         const queue = files.filter(f => {
-          if (forceCheck) {
-            const rec = existing.get(f.id);
-            return !rec || (f.modifiedTime && rec.modifiedTime !== f.modifiedTime);
-          }
           const rec = existing.get(f.id);
-          return !rec || (f.modifiedTime && rec.modifiedTime && rec.modifiedTime !== f.modifiedTime);
+          return !rec || (f.modifiedTime && rec.modifiedTime !== f.modifiedTime);
         });
-
-        const total = files.length;
-        let done = total - queue.length;
 
         if (queue.length === 0) {
           return;
@@ -2083,14 +2076,13 @@
             const f = queue[idx];
             try {
               await fetchChordBlobAndStore(f);
-              done++;
             } catch {}
           }
         }
 
         await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker));
-      } catch {
-        const existing = await idbGetAllMeta();
+      } catch (err) {
+        console.warn('[dragon] Chord precache skipped:', err);
       } finally {
         chordSyncRunning = false;
       }
